@@ -1,0 +1,61 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Deny all by default
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Helper functions
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidPhoneNumber(phone) {
+      return phone is string && phone.matches('^\\+[1-9][0-9]{6,14}$');
+    }
+
+    function isValidProfileData() {
+      let data = request.resource.data;
+      let allowedFields = ['uid', 'email', 'fullName', 'bio', 'phoneNumber', 'nationalityCode', 'nationalityName', 'photoUrl', 'photoPath', 'createdAt', 'updatedAt'];
+
+      return data.keys().hasOnly(allowedFields)
+        && data.uid == request.auth.uid
+        && data.fullName is string
+        && data.fullName.size() >= 2
+        && data.fullName.size() <= 60
+        && (!('bio' in data) || data.bio == null || (data.bio is string && data.bio.size() <= 300))
+        && (!('phoneNumber' in data) || data.phoneNumber == null || isValidPhoneNumber(data.phoneNumber))
+        && (!('nationalityCode' in data) || data.nationalityCode == null || (data.nationalityCode is string && data.nationalityCode.size() == 2))
+        && data.updatedAt == request.time;
+    }
+
+    // users/{uid}
+    match /users/{uid} {
+      allow read: if isOwner(uid);
+
+      allow create: if isOwner(uid)
+        && isValidProfileData()
+        && request.resource.data.createdAt == request.time;
+
+      allow update: if isOwner(uid)
+        && isValidProfileData()
+        && request.resource.data.uid == resource.data.uid
+        && request.resource.data.email == resource.data.email
+        && request.resource.data.createdAt == resource.data.createdAt;
+
+      allow delete: if false;
+    }
+
+    // treks/{trekId}
+    match /treks/{trekId} {
+      allow read: if resource.data.isPublished == true;
+      allow write: if false;
+    }
+  }
+}

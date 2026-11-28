@@ -46,3 +46,11 @@ app.*.map.json
 
 # Widget Preview related
 .widget_preview/
+
+# Firebase & Secrets
+**/google-services.json
+**/GoogleService-Info.plist
+**/*service-account*.json
+**/*key*.json
+*.pem
+
