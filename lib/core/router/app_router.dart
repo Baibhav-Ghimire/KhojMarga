@@ -55,7 +55,7 @@ final routerProvider = Provider<GoRouter>((ref) {
                   GoRoute(
                     path: ':trekId',
                     builder: (context, state) {
-                      final trek = state.extra as TrekModel?;
+                      final trek = state.extra as Trek?;
                       if (trek == null) {
                         return Scaffold(
                           appBar: AppBar(title: const Text(AppStrings.trekNotFoundTitle)),
