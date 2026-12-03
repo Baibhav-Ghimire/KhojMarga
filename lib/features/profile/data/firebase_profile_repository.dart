@@ -71,14 +71,7 @@ class FirebaseProfileRepository implements ProfileRepository {
   Future<void> updateProfile(UserProfile profile) async {
     try {
       final docRef = _usersCollection.doc(profile.uid);
-      await docRef.update(profile.toMap());
-    } on FirebaseException catch (e) {
-      if (e.code == 'not-found') {
-        // If document doesn't exist yet, create it
-        await _usersCollection.doc(profile.uid).set(profile.toInitialMap());
-      } else {
-        throw AppFailure.fromException(e);
-      }
+      await docRef.set(profile.toMap(), SetOptions(merge: true));
     } catch (e) {
       throw AppFailure.fromException(e);
     }

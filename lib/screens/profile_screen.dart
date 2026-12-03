@@ -192,9 +192,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
           Card(
             child: Padding(
               padding: const EdgeInsets.all(AppSpacing.lg),
-              child: profile.bio.trim().isNotEmpty
+              child: (profile.bio != null && profile.bio!.trim().isNotEmpty)
                   ? Text(
-                profile.bio,
+                profile.bio!,
                 style: textTheme.bodyLarge?.copyWith(
                   color: AppColors.textPrimary,
                 ),

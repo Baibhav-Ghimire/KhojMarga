@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../data/providers/trek_providers.dart';
+import '../../data/providers/user_treks_providers.dart';
 import '../../features/profile/domain/user_profile.dart';
 import '../../features/profile/presentation/providers/profile_providers.dart';
 import '../../features/profile/presentation/screens/edit_profile_screen.dart';
@@ -10,6 +12,8 @@ import '../../models/trek_model.dart';
 import '../../screens/trek_detail_screen.dart';
 import '../../screens/trek_search_screen.dart';
 import '../constants/app_strings.dart';
+import '../widgets/error_view.dart';
+import '../widgets/loading_view.dart';
 
 final routerProvider = Provider<GoRouter>((ref) {
   final authUser = ref.watch(authStateChangesProvider).value;
@@ -50,19 +54,17 @@ final routerProvider = Provider<GoRouter>((ref) {
             routes: [
               GoRoute(
                 path: '/treks',
-                builder: (context, state) => const TrekSearchScreen(treks: []),
+                builder: (context, state) => const _TrekSearchRoute(),
                 routes: [
                   GoRoute(
                     path: ':trekId',
                     builder: (context, state) {
-                      final trek = state.extra as Trek?;
-                      if (trek == null) {
-                        return Scaffold(
-                          appBar: AppBar(title: const Text(AppStrings.trekNotFoundTitle)),
-                          body: const Center(child: Text(AppStrings.trekNotFoundMessage)),
-                        );
-                      }
-                      return TrekDetailScreen(trek: trek);
+                      final trekId = state.pathParameters['trekId'] ?? '';
+                      final extraTrek = state.extra as Trek?;
+                      return _TrekDetailRoute(
+                        trekId: trekId,
+                        initialTrek: extraTrek,
+                      );
                     },
                   ),
                 ],
@@ -109,3 +111,88 @@ final routerProvider = Provider<GoRouter>((ref) {
     },
   );
 });
+
+class _TrekSearchRoute extends ConsumerWidget {
+  const _TrekSearchRoute();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final filteredTreksAsync = ref.watch(filteredTreksProvider);
+
+    return filteredTreksAsync.when(
+      data: (treks) => TrekSearchScreen(treks: treks),
+      loading: () => const LoadingView(message: 'Loading Himalayan routes...'),
+      error: (err, _) => ErrorView(
+        message: err.toString(),
+        onRetry: () => ref.invalidate(treksStreamProvider),
+      ),
+    );
+  }
+}
+
+class _TrekDetailRoute extends ConsumerWidget {
+  final String trekId;
+  final Trek? initialTrek;
+
+  const _TrekDetailRoute({
+    required this.trekId,
+    this.initialTrek,
+  });
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    if (initialTrek != null) {
+      final isSaved = ref.watch(isTrekSavedProvider(initialTrek!.id));
+      final isPlanned = ref.watch(isTrekPlannedProvider(initialTrek!.id));
+      return TrekDetailScreen(
+        trek: initialTrek!,
+        isSaved: isSaved,
+        isPlanned: isPlanned,
+        onToggleSave: () {
+          ref.read(userTreksControllerProvider.notifier).toggleSave(initialTrek!.id);
+        },
+        onPlanTrek: () {
+          ref.read(userTreksControllerProvider.notifier).togglePlan(initialTrek!.id);
+        },
+      );
+    }
+
+    final trekAsync = ref.watch(trekByIdProvider(trekId));
+
+    return trekAsync.when(
+      data: (trek) {
+        if (trek == null) {
+          return Scaffold(
+            appBar: AppBar(title: const Text(AppStrings.trekNotFoundTitle)),
+            body: const Center(child: Text(AppStrings.trekNotFoundMessage)),
+          );
+        }
+
+        final isSaved = ref.watch(isTrekSavedProvider(trek.id));
+        final isPlanned = ref.watch(isTrekPlannedProvider(trek.id));
+
+        return TrekDetailScreen(
+          trek: trek,
+          isSaved: isSaved,
+          isPlanned: isPlanned,
+          onToggleSave: () {
+            ref.read(userTreksControllerProvider.notifier).toggleSave(trek.id);
+          },
+          onPlanTrek: () {
+            ref.read(userTreksControllerProvider.notifier).togglePlan(trek.id);
+          },
+        );
+      },
+      loading: () => const Scaffold(
+        body: LoadingView(message: 'Loading trek details...'),
+      ),
+      error: (err, _) => Scaffold(
+        appBar: AppBar(title: const Text(AppStrings.appName)),
+        body: ErrorView(
+          message: err.toString(),
+          onRetry: () => ref.invalidate(trekByIdProvider(trekId)),
+        ),
+      ),
+    );
+  }
+}

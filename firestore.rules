@@ -50,11 +50,20 @@ service cloud.firestore {
         && request.resource.data.createdAt == resource.data.createdAt;
 
       allow delete: if false;
+
+      // Subcollections: saved_treks & planned_treks
+      match /saved_treks/{trekId} {
+        allow read, write: if isOwner(uid);
+      }
+
+      match /planned_treks/{trekId} {
+        allow read, write: if isOwner(uid);
+      }
     }
 
     // treks/{trekId}
     match /treks/{trekId} {
-      allow read: if resource.data.isPublished == true;
+      allow read: if true;
       allow write: if false;
     }
   }

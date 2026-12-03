@@ -54,6 +54,9 @@ final profileStreamProvider = StreamProvider<UserProfile?>((ref) async* {
   yield* repo.watchProfile(user.uid);
 });
 
+// Alias for userProfileStreamProvider
+final userProfileStreamProvider = profileStreamProvider;
+
 // State class for Edit Profile screen form operations
 class EditProfileState {
   final bool isSaving;

@@ -133,6 +133,8 @@ class MockNepalData {
     ),
   ];
 
+  static List<Trek> get allTreks => treks;
+
   static const List<Trek> treks = [
     Trek(
       id: 'everest-base-camp',
