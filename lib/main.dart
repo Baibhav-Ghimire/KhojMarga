@@ -1,21 +1,271 @@
 import 'package:flutter/material.dart';
-import 'core/theme/app_theme.dart';
+import 'core/navigation/auth_navigation.dart';
 import 'features/authentication/screens/login_screen.dart';
+import 'data/mock_nepal.dart';
+import 'models/trek_model.dart';
+import 'models/user_profile.dart';
+import 'screens/discover_screen.dart';
+import 'screens/profile_screen.dart';
+import 'screens/trek_detail_screen.dart';
+import 'theme/app_theme.dart';
+import 'widgets/trek_card.dart';
+import 'widgets/trek_states.dart';
 
 void main() {
-  runApp(const MyApp());
+  WidgetsFlutterBinding.ensureInitialized();
+  // TODO: Initialize Firebase with Firebase.initializeApp() once ready
+  AuthNavigation.onAuthenticated = (context) {
+    Navigator.of(context).pushAndRemoveUntil(
+      MaterialPageRoute(
+        builder: (_) => const AppShell(),
+      ),
+          (route) => false,
+    );
+  };
+  runApp(const MargaKhojApp());
 }
 
-class MyApp extends StatelessWidget {
-  const MyApp({super.key});
+class MargaKhojApp extends StatelessWidget {
+  const MargaKhojApp({super.key});
 
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Margaखोज',
+      title: 'Margaखोज — Travel Smart, Trek Far',
       debugShowCheckedModeBanner: false,
-      theme: AppTheme.light,
+      theme: AppTheme.lightTheme,
+      darkTheme: AppTheme.darkTheme,
+      themeMode: ThemeMode.light,
       home: const LoginScreen(),
+    );
+  }
+}
+
+class AppShell extends StatefulWidget {
+  const AppShell({super.key});
+
+  @override
+  State<AppShell> createState() => _AppShellState();
+}
+
+class _AppShellState extends State<AppShell> {
+  int _currentIndex = 0;
+  UserProfile _userProfile = MockNepalData.initialUserProfile;
+  final Set<String> _savedTrekIds = {'everest-base-camp'};
+  final Set<String> _plannedTrekIds = {};
+
+  void _toggleSaveTrek(String trekId) {
+    setState(() {
+      _savedTrekIds.contains(trekId)
+          ? _savedTrekIds.remove(trekId)
+          : _savedTrekIds.add(trekId);
+    });
+  }
+
+  void _addTrekToPlan(String trekId) {
+    setState(() {
+      _plannedTrekIds.add(trekId);
+    });
+  }
+
+  void _openTrekDetail(Trek trek) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => TrekDetailScreen(
+          trek: trek,
+          isSaved: _savedTrekIds.contains(trek.id),
+          isPlanned: _plannedTrekIds.contains(trek.id),
+          onToggleSave: () => _toggleSaveTrek(trek.id),
+          onPlanTrek: () => _addTrekToPlan(trek.id),
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final savedTreks = MockNepalData.treks
+        .where((t) => _savedTrekIds.contains(t.id))
+        .toList();
+    final plannedTreks = MockNepalData.treks
+        .where((t) => _plannedTrekIds.contains(t.id))
+        .toList();
+
+    return Scaffold(
+      body: IndexedStack(
+        index: _currentIndex,
+        children: [
+          // Tab 0: Discover (US 2.1)
+          DiscoverScreen(
+            userProfile: _userProfile,
+            savedTrekIds: _savedTrekIds,
+            onToggleSave: _toggleSaveTrek,
+            onOpenTrekDetail: _openTrekDetail,
+            onAvatarTap: () => setState(() => _currentIndex = 3),
+          ),
+
+          // Tab 1: Saved Treks
+          _SavedTreksTab(
+            savedTreks: savedTreks,
+            savedTrekIds: _savedTrekIds,
+            onToggleSave: _toggleSaveTrek,
+            onOpenTrekDetail: _openTrekDetail,
+            onExploreTap: () => setState(() => _currentIndex = 0),
+          ),
+
+          // Tab 2: Trip Plan
+          _PlanTab(
+            plannedTreks: plannedTreks,
+            onOpenTrekDetail: _openTrekDetail,
+            onExploreTap: () => setState(() => _currentIndex = 0),
+          ),
+
+          // Tab 3: Profile (US 1.4)
+          ProfileScreen(
+            profile: _userProfile,
+            onProfileUpdated: (updated) {
+              setState(() => _userProfile = updated);
+            },
+            onContinueBrowsing: () => setState(() => _currentIndex = 0),
+          ),
+        ],
+      ),
+      bottomNavigationBar: NavigationBar(
+        selectedIndex: _currentIndex,
+        onDestinationSelected: (index) => setState(() => _currentIndex = index),
+        destinations: const [
+          NavigationDestination(
+            icon: Icon(Icons.explore_outlined),
+            selectedIcon: Icon(Icons.explore_rounded),
+            label: 'Discover',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.favorite_border_rounded),
+            selectedIcon: Icon(Icons.favorite_rounded),
+            label: 'Saved',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.map_outlined),
+            selectedIcon: Icon(Icons.map_rounded),
+            label: 'Plan',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.person_outline_rounded),
+            selectedIcon: Icon(Icons.person_rounded),
+            label: 'Profile',
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _SavedTreksTab extends StatelessWidget {
+  final List<Trek> savedTreks;
+  final Set<String> savedTrekIds;
+  final ValueChanged<String> onToggleSave;
+  final ValueChanged<Trek> onOpenTrekDetail;
+  final VoidCallback onExploreTap;
+
+  const _SavedTreksTab({
+    required this.savedTreks,
+    required this.savedTrekIds,
+    required this.onToggleSave,
+    required this.onOpenTrekDetail,
+    required this.onExploreTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('Saved Treks')),
+      body: savedTreks.isEmpty
+          ? TrekEmptyState(
+        icon: Icons.favorite_border_rounded,
+        title: 'No saved treks yet',
+        subtitle:
+        'Tap the heart icon on any Himalayan route to bookmark it for later.',
+        actionLabel: 'Explore treks',
+        onAction: onExploreTap,
+      )
+          : ListView.separated(
+        padding: const EdgeInsets.all(AppSpacing.lg),
+        itemCount: savedTreks.length,
+        separatorBuilder: (_, _) =>
+        const SizedBox(height: AppSpacing.lg),
+        itemBuilder: (context, index) {
+          final trek = savedTreks[index];
+          return TrekCard(
+            trek: trek,
+            isSaved: savedTrekIds.contains(trek.id),
+            onTap: () => onOpenTrekDetail(trek),
+            onToggleSave: () => onToggleSave(trek.id),
+          );
+        },
+      ),
+    );
+  }
+}
+
+class _PlanTab extends StatelessWidget {
+  final List<Trek> plannedTreks;
+  final ValueChanged<Trek> onOpenTrekDetail;
+  final VoidCallback onExploreTap;
+
+  const _PlanTab({
+    required this.plannedTreks,
+    required this.onOpenTrekDetail,
+    required this.onExploreTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    return Scaffold(
+      appBar: AppBar(title: const Text('Trip Plan')),
+      body: plannedTreks.isEmpty
+          ? TrekEmptyState(
+        icon: Icons.map_outlined,
+        title: 'No active trek plan',
+        subtitle:
+        'Open any trek detail page and tap "Plan This Trek" to start organizing your permits and itinerary.',
+        actionLabel: 'Browse trails',
+        onAction: onExploreTap,
+      )
+          : ListView.separated(
+        padding: const EdgeInsets.all(AppSpacing.lg),
+        itemCount: plannedTreks.length,
+        separatorBuilder: (_, _) =>
+        const SizedBox(height: AppSpacing.md),
+        itemBuilder: (context, index) {
+          final trek = plannedTreks[index];
+          return Card(
+            child: ListTile(
+              contentPadding: const EdgeInsets.all(AppSpacing.lg),
+              leading: Container(
+                width: 48,
+                height: 48,
+                decoration: BoxDecoration(
+                  color: AppColors.primaryContainer,
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: const Icon(
+                  Icons.terrain_rounded,
+                  color: AppColors.primary,
+                ),
+              ),
+              title: Text(trek.title, style: textTheme.titleMedium),
+              subtitle: Text(
+                '${trek.durationDays} days • ${trek.formattedAltitude} • ${trek.permits.length} permits required',
+                style: textTheme.bodySmall,
+              ),
+              trailing: const Icon(Icons.chevron_right_rounded),
+              onTap: () => onOpenTrekDetail(trek),
+            ),
+          );
+        },
+      ),
     );
   }
 }
