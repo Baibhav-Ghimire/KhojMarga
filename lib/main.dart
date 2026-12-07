@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'data/mock_nepal.dart';
+import 'features/sprint4_offline_safety/presentation/screens/offline_safety_dashboard_screen.dart';
 import 'models/trek_model.dart';
 import 'models/user_profile.dart';
 import 'screens/discover_screen.dart';
@@ -12,8 +14,7 @@ import 'widgets/trek_states.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
-  // TODO: Initialize Firebase with Firebase.initializeApp() once ready
-  runApp(const MargaKhojApp());
+  runApp(const ProviderScope(child: MargaKhojApp()));
 }
 
 class MargaKhojApp extends StatelessWidget {
@@ -93,10 +94,13 @@ class _AppShellState extends State<AppShell> {
             savedTrekIds: _savedTrekIds,
             onToggleSave: _toggleSaveTrek,
             onOpenTrekDetail: _openTrekDetail,
-            onAvatarTap: () => setState(() => _currentIndex = 3),
+            onAvatarTap: () => setState(() => _currentIndex = 4),
           ),
 
-          // Tab 1: Saved Treks
+          // Tab 1: Offline Navigation & AI Trail Risk Safety (Sprint 4)
+          const OfflineSafetyDashboardScreen(),
+
+          // Tab 2: Saved Treks
           _SavedTreksTab(
             savedTreks: savedTreks,
             savedTrekIds: _savedTrekIds,
@@ -105,14 +109,14 @@ class _AppShellState extends State<AppShell> {
             onExploreTap: () => setState(() => _currentIndex = 0),
           ),
 
-          // Tab 2: Trip Plan
+          // Tab 3: Trip Plan
           _PlanTab(
             plannedTreks: plannedTreks,
             onOpenTrekDetail: _openTrekDetail,
             onExploreTap: () => setState(() => _currentIndex = 0),
           ),
 
-          // Tab 3: Profile (US 1.4)
+          // Tab 4: Profile (US 1.4)
           ProfileScreen(
             profile: _userProfile,
             onProfileUpdated: (updated) {
@@ -130,6 +134,11 @@ class _AppShellState extends State<AppShell> {
             icon: Icon(Icons.explore_outlined),
             selectedIcon: Icon(Icons.explore_rounded),
             label: 'Discover',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.shield_outlined),
+            selectedIcon: Icon(Icons.shield_rounded),
+            label: 'Safety & Maps',
           ),
           NavigationDestination(
             icon: Icon(Icons.favorite_border_rounded),
