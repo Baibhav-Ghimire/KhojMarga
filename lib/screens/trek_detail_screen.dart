@@ -27,14 +27,16 @@ class _TrekDetailScreenState extends State<TrekDetailScreen>
     with SingleTickerProviderStateMixin {
   late final TabController _tabController;
   final Set<int> _expandedDays = {1};
-  late bool _saved;
   late bool _planned;
+
+  /// Saved state is owned by the caller (single source of truth), so the
+  /// heart can never drift from the Saved tab / trek cards.
+  bool get _saved => widget.isSaved;
 
   @override
   void initState() {
     super.initState();
     _tabController = TabController(length: 4, vsync: this);
-    _saved = widget.isSaved;
     _planned = widget.isPlanned;
   }
 
@@ -45,12 +47,12 @@ class _TrekDetailScreenState extends State<TrekDetailScreen>
   }
 
   void _handleSaveTap() {
-    setState(() => _saved = !_saved);
+    final willBeSaved = !_saved;
     widget.onToggleSave?.call();
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(
-          _saved
+          willBeSaved
               ? 'Saved ${widget.trek.title} to your wishlist'
               : 'Removed ${widget.trek.title} from saved treks',
         ),
