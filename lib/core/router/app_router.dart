@@ -8,6 +8,7 @@ import '../../features/profile/domain/user_profile.dart';
 import '../../features/profile/presentation/providers/profile_providers.dart';
 import '../../features/profile/presentation/screens/edit_profile_screen.dart';
 import '../../features/profile/presentation/screens/profile_screen.dart';
+import '../../features/sprint4_offline_safety/presentation/screens/offline_safety_dashboard_screen.dart';
 import '../../models/trek_model.dart';
 import '../../screens/trek_detail_screen.dart';
 import '../../screens/trek_search_screen.dart';
@@ -38,6 +39,11 @@ final routerProvider = Provider<GoRouter>((ref) {
                   icon: Icon(Icons.explore_outlined),
                   selectedIcon: Icon(Icons.explore),
                   label: AppStrings.navTreks,
+                ),
+                NavigationDestination(
+                  icon: Icon(Icons.map_outlined),
+                  selectedIcon: Icon(Icons.map),
+                  label: 'Offline Safety',
                 ),
                 NavigationDestination(
                   icon: Icon(Icons.person_outline),
@@ -72,7 +78,17 @@ final routerProvider = Provider<GoRouter>((ref) {
             ],
           ),
 
-          // Branch 1: Profile Protected
+          // Branch 1: Offline Navigation & AI Trail Risk Safety Dashboard (Sprint 4)
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/offline-safety',
+                builder: (context, state) => const OfflineSafetyDashboardScreen(),
+              ),
+            ],
+          ),
+
+          // Branch 2: Profile Protected
           StatefulShellBranch(
             routes: [
               GoRoute(

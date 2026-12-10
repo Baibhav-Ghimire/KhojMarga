@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import 'core/navigation/auth_navigation.dart';
 import 'data/providers/user_treks_providers.dart';
-import 'features/authentication/screens/login_screen.dart';
 import 'data/mock_nepal.dart';
+import 'features/authentication/screens/login_screen.dart';
+import 'features/sprint4_offline_safety/presentation/screens/offline_safety_dashboard_screen.dart';
 import 'models/trek_model.dart';
 import 'models/user_profile.dart';
 import 'screens/discover_screen.dart';
@@ -15,6 +17,7 @@ import 'widgets/trek_states.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
+
   // TODO: Initialize Firebase with Firebase.initializeApp() once ready
   AuthNavigation.onAuthenticated = (context) {
     Navigator.of(context).pushAndRemoveUntil(
@@ -24,6 +27,7 @@ void main() {
           (route) => false,
     );
   };
+
   // ProviderScope hosts the saved/bookmarked treks state (US 2.3).
   runApp(const ProviderScope(child: MargaKhojApp()));
 }
@@ -148,10 +152,13 @@ class _AppShellState extends ConsumerState<AppShell> {
             savedTrekIds: savedTrekIds,
             onToggleSave: _toggleSaveFromCard,
             onOpenTrekDetail: _openTrekDetail,
-            onAvatarTap: () => setState(() => _currentIndex = 3),
+            onAvatarTap: () => setState(() => _currentIndex = 4),
           ),
 
-          // Tab 1: Saved Treks (US 2.3)
+          // Tab 1: Offline Navigation & AI Trail Risk Safety (Sprint 4)
+          const OfflineSafetyDashboardScreen(),
+
+          // Tab 2: Saved Treks (US 2.3)
           _SavedTreksTab(
             savedTreks: savedTreks,
             savedTrekIds: savedTrekIds,
@@ -160,14 +167,14 @@ class _AppShellState extends ConsumerState<AppShell> {
             onExploreTap: () => setState(() => _currentIndex = 0),
           ),
 
-          // Tab 2: Trip Plan
+          // Tab 3: Trip Plan
           _PlanTab(
             plannedTreks: plannedTreks,
             onOpenTrekDetail: _openTrekDetail,
             onExploreTap: () => setState(() => _currentIndex = 0),
           ),
 
-          // Tab 3: Profile (US 1.4)
+          // Tab 4: Profile (US 1.4)
           ProfileScreen(
             profile: _userProfile,
             onProfileUpdated: (updated) {
@@ -186,6 +193,13 @@ class _AppShellState extends ConsumerState<AppShell> {
             selectedIcon: Icon(Icons.explore_rounded),
             label: 'Discover',
           ),
+
+          const NavigationDestination(
+            icon: Icon(Icons.shield_outlined),
+            selectedIcon: Icon(Icons.shield_rounded),
+            label: 'Safety & Maps',
+          ),
+
           NavigationDestination(
             icon: Badge(
               isLabelVisible: savedTreks.isNotEmpty,
@@ -199,11 +213,13 @@ class _AppShellState extends ConsumerState<AppShell> {
             ),
             label: 'Saved',
           ),
+
           const NavigationDestination(
             icon: Icon(Icons.map_outlined),
             selectedIcon: Icon(Icons.map_rounded),
             label: 'Plan',
           ),
+
           const NavigationDestination(
             icon: Icon(Icons.person_outline_rounded),
             selectedIcon: Icon(Icons.person_rounded),
