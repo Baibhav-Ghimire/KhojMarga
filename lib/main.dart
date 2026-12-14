@@ -1,121 +1,270 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import 'data/mock_nepal.dart';
+import 'features/sprint4_offline_safety/presentation/screens/offline_safety_dashboard_screen.dart';
+import 'models/trek_model.dart';
+import 'models/user_profile.dart';
+import 'screens/discover_screen.dart';
+import 'screens/profile_screen.dart';
+import 'screens/trek_detail_screen.dart';
+import 'theme/app_theme.dart';
+import 'widgets/trek_card.dart';
+import 'widgets/trek_states.dart';
 
 void main() {
-  runApp(const MyApp());
+  WidgetsFlutterBinding.ensureInitialized();
+  runApp(const ProviderScope(child: MargaKhojApp()));
 }
 
-class MyApp extends StatelessWidget {
-  const MyApp({super.key});
+class MargaKhojApp extends StatelessWidget {
+  const MargaKhojApp({super.key});
 
-  // This widget is the root of your application.
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Flutter Demo',
-      theme: ThemeData(
-        // This is the theme of your application.
-        //
-        // TRY THIS: Try running your application with "flutter run". You'll see
-        // the application has a purple toolbar. Then, without quitting the app,
-        // try changing the seedColor in the colorScheme below to Colors.green
-        // and then invoke "hot reload" (save your changes or press the "hot
-        // reload" button in a Flutter-supported IDE, or press "r" if you used
-        // the command line to start the app).
-        //
-        // Notice that the counter didn't reset back to zero; the application
-        // state is not lost during the reload. To reset the state, use hot
-        // restart instead.
-        //
-        // This works for code too, not just values: Most code changes can be
-        // tested with just a hot reload.
-        colorScheme: .fromSeed(seedColor: Colors.deepPurple),
-      ),
-      home: const MyHomePage(title: 'Flutter Demo Home Page'),
+      title: 'Margaखोज — Travel Smart, Trek Far',
+      debugShowCheckedModeBanner: false,
+      theme: AppTheme.lightTheme,
+      darkTheme: AppTheme.darkTheme,
+      themeMode: ThemeMode.light,
+      home: const AppShell(),
     );
   }
 }
 
-class MyHomePage extends StatefulWidget {
-  const MyHomePage({super.key, required this.title});
-
-  // This widget is the home page of your application. It is stateful, meaning
-  // that it has a State object (defined below) that contains fields that affect
-  // how it looks.
-
-  // This class is the configuration for the state. It holds the values (in this
-  // case the title) provided by the parent (in this case the App widget) and
-  // used by the build method of the State. Fields in a Widget subclass are
-  // always marked "final".
-
-  final String title;
+class AppShell extends StatefulWidget {
+  const AppShell({super.key});
 
   @override
-  State<MyHomePage> createState() => _MyHomePageState();
+  State<AppShell> createState() => _AppShellState();
 }
 
-class _MyHomePageState extends State<MyHomePage> {
-  int _counter = 0;
+class _AppShellState extends State<AppShell> {
+  int _currentIndex = 0;
+  UserProfile _userProfile = MockNepalData.initialUserProfile;
+  final Set<String> _savedTrekIds = {'everest-base-camp'};
+  final Set<String> _plannedTrekIds = {};
 
-  void _incrementCounter() {
+  void _toggleSaveTrek(String trekId) {
     setState(() {
-      // This call to setState tells the Flutter framework that something has
-      // changed in this State, which causes it to rerun the build method below
-      // so that the display can reflect the updated values. If we changed
-      // _counter without calling setState(), then the build method would not be
-      // called again, and so nothing would appear to happen.
-      _counter++;
+      _savedTrekIds.contains(trekId)
+          ? _savedTrekIds.remove(trekId)
+          : _savedTrekIds.add(trekId);
     });
+  }
+
+  void _addTrekToPlan(String trekId) {
+    setState(() {
+      _plannedTrekIds.add(trekId);
+    });
+  }
+
+  void _openTrekDetail(Trek trek) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => TrekDetailScreen(
+          trek: trek,
+          isSaved: _savedTrekIds.contains(trek.id),
+          isPlanned: _plannedTrekIds.contains(trek.id),
+          onToggleSave: () => _toggleSaveTrek(trek.id),
+          onPlanTrek: () => _addTrekToPlan(trek.id),
+        ),
+      ),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
-    // This method is rerun every time setState is called, for instance as done
-    // by the _incrementCounter method above.
-    //
-    // The Flutter framework has been optimized to make rerunning build methods
-    // fast, so that you can just rebuild anything that needs updating rather
-    // than having to individually change instances of widgets.
+    final savedTreks = MockNepalData.treks
+        .where((t) => _savedTrekIds.contains(t.id))
+        .toList();
+    final plannedTreks = MockNepalData.treks
+        .where((t) => _plannedTrekIds.contains(t.id))
+        .toList();
+
     return Scaffold(
-      appBar: AppBar(
-        // TRY THIS: Try changing the color here to a specific color (to
-        // Colors.amber, perhaps?) and trigger a hot reload to see the AppBar
-        // change color while the other colors stay the same.
-        backgroundColor: Theme.of(context).colorScheme.inversePrimary,
-        // Here we take the value from the MyHomePage object that was created by
-        // the App.build method, and use it to set our appbar title.
-        title: Text(widget.title),
+      body: IndexedStack(
+        index: _currentIndex,
+        children: [
+          // Tab 0: Discover (US 2.1)
+          DiscoverScreen(
+            userProfile: _userProfile,
+            savedTrekIds: _savedTrekIds,
+            onToggleSave: _toggleSaveTrek,
+            onOpenTrekDetail: _openTrekDetail,
+            onAvatarTap: () => setState(() => _currentIndex = 4),
+          ),
+
+          // Tab 1: Offline Navigation & AI Trail Risk Safety (Sprint 4)
+          const OfflineSafetyDashboardScreen(),
+
+          // Tab 2: Saved Treks
+          _SavedTreksTab(
+            savedTreks: savedTreks,
+            savedTrekIds: _savedTrekIds,
+            onToggleSave: _toggleSaveTrek,
+            onOpenTrekDetail: _openTrekDetail,
+            onExploreTap: () => setState(() => _currentIndex = 0),
+          ),
+
+          // Tab 3: Trip Plan
+          _PlanTab(
+            plannedTreks: plannedTreks,
+            onOpenTrekDetail: _openTrekDetail,
+            onExploreTap: () => setState(() => _currentIndex = 0),
+          ),
+
+          // Tab 4: Profile (US 1.4)
+          ProfileScreen(
+            profile: _userProfile,
+            onProfileUpdated: (updated) {
+              setState(() => _userProfile = updated);
+            },
+            onContinueBrowsing: () => setState(() => _currentIndex = 0),
+          ),
+        ],
       ),
-      body: Center(
-        // Center is a layout widget. It takes a single child and positions it
-        // in the middle of the parent.
-        child: Column(
-          // Column is also a layout widget. It takes a list of children and
-          // arranges them vertically. By default, it sizes itself to fit its
-          // children horizontally, and tries to be as tall as its parent.
-          //
-          // Column has various properties to control how it sizes itself and
-          // how it positions its children. Here we use mainAxisAlignment to
-          // center the children vertically; the main axis here is the vertical
-          // axis because Columns are vertical (the cross axis would be
-          // horizontal).
-          //
-          // TRY THIS: Invoke "debug painting" (choose the "Toggle Debug Paint"
-          // action in the IDE, or press "p" in the console), to see the
-          // wireframe for each widget.
-          mainAxisAlignment: .center,
-          children: [
-            const Text('You have pushed the button this many times:'),
-            Text(
-              '$_counter',
-              style: Theme.of(context).textTheme.headlineMedium,
+      bottomNavigationBar: NavigationBar(
+        selectedIndex: _currentIndex,
+        onDestinationSelected: (index) => setState(() => _currentIndex = index),
+        destinations: const [
+          NavigationDestination(
+            icon: Icon(Icons.explore_outlined),
+            selectedIcon: Icon(Icons.explore_rounded),
+            label: 'Discover',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.shield_outlined),
+            selectedIcon: Icon(Icons.shield_rounded),
+            label: 'Safety & Maps',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.favorite_border_rounded),
+            selectedIcon: Icon(Icons.favorite_rounded),
+            label: 'Saved',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.map_outlined),
+            selectedIcon: Icon(Icons.map_rounded),
+            label: 'Plan',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.person_outline_rounded),
+            selectedIcon: Icon(Icons.person_rounded),
+            label: 'Profile',
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _SavedTreksTab extends StatelessWidget {
+  final List<Trek> savedTreks;
+  final Set<String> savedTrekIds;
+  final ValueChanged<String> onToggleSave;
+  final ValueChanged<Trek> onOpenTrekDetail;
+  final VoidCallback onExploreTap;
+
+  const _SavedTreksTab({
+    required this.savedTreks,
+    required this.savedTrekIds,
+    required this.onToggleSave,
+    required this.onOpenTrekDetail,
+    required this.onExploreTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('Saved Treks')),
+      body: savedTreks.isEmpty
+          ? TrekEmptyState(
+        icon: Icons.favorite_border_rounded,
+        title: 'No saved treks yet',
+        subtitle:
+        'Tap the heart icon on any Himalayan route to bookmark it for later.',
+        actionLabel: 'Explore treks',
+        onAction: onExploreTap,
+      )
+          : ListView.separated(
+        padding: const EdgeInsets.all(AppSpacing.lg),
+        itemCount: savedTreks.length,
+        separatorBuilder: (_, _) =>
+        const SizedBox(height: AppSpacing.lg),
+        itemBuilder: (context, index) {
+          final trek = savedTreks[index];
+          return TrekCard(
+            trek: trek,
+            isSaved: savedTrekIds.contains(trek.id),
+            onTap: () => onOpenTrekDetail(trek),
+            onToggleSave: () => onToggleSave(trek.id),
+          );
+        },
+      ),
+    );
+  }
+}
+
+class _PlanTab extends StatelessWidget {
+  final List<Trek> plannedTreks;
+  final ValueChanged<Trek> onOpenTrekDetail;
+  final VoidCallback onExploreTap;
+
+  const _PlanTab({
+    required this.plannedTreks,
+    required this.onOpenTrekDetail,
+    required this.onExploreTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    return Scaffold(
+      appBar: AppBar(title: const Text('Trip Plan')),
+      body: plannedTreks.isEmpty
+          ? TrekEmptyState(
+        icon: Icons.map_outlined,
+        title: 'No active trek plan',
+        subtitle:
+        'Open any trek detail page and tap "Plan This Trek" to start organizing your permits and itinerary.',
+        actionLabel: 'Browse trails',
+        onAction: onExploreTap,
+      )
+          : ListView.separated(
+        padding: const EdgeInsets.all(AppSpacing.lg),
+        itemCount: plannedTreks.length,
+        separatorBuilder: (_, _) =>
+        const SizedBox(height: AppSpacing.md),
+        itemBuilder: (context, index) {
+          final trek = plannedTreks[index];
+          return Card(
+            child: ListTile(
+              contentPadding: const EdgeInsets.all(AppSpacing.lg),
+              leading: Container(
+                width: 48,
+                height: 48,
+                decoration: BoxDecoration(
+                  color: AppColors.primaryContainer,
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: const Icon(
+                  Icons.terrain_rounded,
+                  color: AppColors.primary,
+                ),
+              ),
+              title: Text(trek.title, style: textTheme.titleMedium),
+              subtitle: Text(
+                '${trek.durationDays} days • ${trek.formattedAltitude} • ${trek.permits.length} permits required',
+                style: textTheme.bodySmall,
+              ),
+              trailing: const Icon(Icons.chevron_right_rounded),
+              onTap: () => onOpenTrekDetail(trek),
             ),
-          ],
-        ),
-      ),
-      floatingActionButton: FloatingActionButton(
-        onPressed: _incrementCounter,
-        tooltip: 'Increment',
-        child: const Icon(Icons.add),
+          );
+        },
       ),
     );
   }
