@@ -1,0 +1,230 @@
+[
+  {
+    "_notice": "UNVERIFIED SAMPLE DATA - Must be verified against official Nepal sources before production deployment.",
+    "id": "annapurna-base-camp",
+    "name": "Annapurna Base Camp Trek",
+    "nameLower": "annapurna base camp trek",
+    "summary": "Walk into the heart of the Annapurna sanctuary surrounded by 7,000m+ Himalayan peaks.",
+    "description": "The Annapurna Base Camp (ABC) trek is one of the most popular trekking routes in Nepal. It takes you through diverse landscapes, subtropical forests, terraced fields, and traditional Gurung villages, culminating in a spectacular amphitheater of mountains.",
+    "region": "annapurna",
+    "difficulty": "moderate",
+    "durationDays": 10,
+    "bestSeasons": ["spring", "autumn"],
+    "maxAltitudeMeters": 4130,
+    "heroImagePath": "treks/annapurna-base-camp/hero.jpg",
+    "heroImageUrl": "https://images.unsplash.com/photo-1544735716-392fe2489ffa?w=800",
+    "permits": [
+      {
+        "name": "Annapurna Conservation Area Permit (ACAP)",
+        "issuingAuthority": "National Trust for Nature Conservation (NTNC)",
+        "notes": "UNVERIFIED SAMPLE DATA - Required for all trekkers entering ACAP region."
+      },
+      {
+        "name": "Trekkers' Information Management System (TIMS)",
+        "issuingAuthority": "Nepal Tourism Board / TAAN",
+        "notes": "UNVERIFIED SAMPLE DATA - Mandatory trekker registration card."
+      }
+    ],
+    "itinerary": [
+      {
+        "dayNumber": 1,
+        "title": "Pokhara to Ghandruk",
+        "startPoint": "Pokhara",
+        "endPoint": "Ghandruk",
+        "description": "Drive from Pokhara to Nayapul and trek up stone stairs to the beautiful Gurung village of Ghandruk.",
+        "walkingHours": 5,
+        "startAltitudeMeters": 820,
+        "endAltitudeMeters": 1940,
+        "accommodation": "Teahouse"
+      },
+      {
+        "dayNumber": 2,
+        "title": "Ghandruk to Chhomrong",
+        "startPoint": "Ghandruk",
+        "endPoint": "Chhomrong",
+        "description": "Descend to Kimrong Khola and ascend steep stone steps to Chhomrong village overlooking Annapurna South.",
+        "walkingHours": 6,
+        "startAltitudeMeters": 1940,
+        "endAltitudeMeters": 2170,
+        "accommodation": "Teahouse"
+      },
+      {
+        "dayNumber": 3,
+        "title": "Chhomrong to Bamboo",
+        "startPoint": "Chhomrong",
+        "endPoint": "Bamboo",
+        "description": "Descend down the Chhomrong river and ascend through dense bamboo and oak forest.",
+        "walkingHours": 5,
+        "startAltitudeMeters": 2170,
+        "endAltitudeMeters": 2310,
+        "accommodation": "Teahouse"
+      },
+      {
+        "dayNumber": 4,
+        "title": "Bamboo to Deurali",
+        "startPoint": "Bamboo",
+        "endPoint": "Deurali",
+        "description": "Trek along the Modi Khola river valley passing Hinku Cave towards Deurali.",
+        "walkingHours": 5,
+        "startAltitudeMeters": 2310,
+        "endAltitudeMeters": 3230,
+        "accommodation": "Teahouse"
+      },
+      {
+        "dayNumber": 5,
+        "title": "Deurali to Annapurna Base Camp",
+        "startPoint": "Deurali",
+        "endPoint": "Annapurna Base Camp",
+        "description": "Pass Machhapuchhre Base Camp (3700m) and enter the Annapurna Sanctuary to reach ABC at 4,130m.",
+        "walkingHours": 6,
+        "startAltitudeMeters": 3230,
+        "endAltitudeMeters": 4130,
+        "accommodation": "Teahouse"
+      }
+    ],
+    "altitudeSafetyNote": "UNVERIFIED SAMPLE DATA - Rapid elevation gain occurs after Deurali (3,230m). Stay hydrated, walk slowly, and watch for symptoms of Acute Mountain Sickness (AMS).",
+    "searchKeywords": ["abc", "annapurna", "sanctuary", "machhapuchhre", "ghandruk"],
+    "isPublished": true
+  },
+  {
+    "_notice": "UNVERIFIED SAMPLE DATA - Must be verified against official Nepal sources before production deployment.",
+    "id": "langtang-valley",
+    "name": "Langtang Valley Trek",
+    "nameLower": "langtang valley trek",
+    "summary": "Explore the valley of glaciers close to Kathmandu with Tamang cultural heritage.",
+    "description": "Known as the valley of glaciers, Langtang is the closest Himalayan trekking region to Kathmandu. It offers stunning views of Langtang Lirung, pine forests, swift mountain streams, and authentic Tamang culture.",
+    "region": "langtang",
+    "difficulty": "moderate",
+    "durationDays": 7,
+    "bestSeasons": ["spring", "autumn"],
+    "maxAltitudeMeters": 4984,
+    "heroImagePath": "treks/langtang-valley/hero.jpg",
+    "heroImageUrl": "https://images.unsplash.com/photo-1579600130300-cdb3deb78669?w=800",
+    "permits": [
+      {
+        "name": "Langtang National Park Entry Permit",
+        "issuingAuthority": "Department of National Parks and Wildlife Conservation",
+        "notes": "UNVERIFIED SAMPLE DATA - Required at the Dhunche / Syabrubesi checkpoint."
+      },
+      {
+        "name": "TIMS Card",
+        "issuingAuthority": "TAAN / Nepal Tourism Board",
+        "notes": "UNVERIFIED SAMPLE DATA - Mandatory trekker registration."
+      }
+    ],
+    "itinerary": [
+      {
+        "dayNumber": 1,
+        "title": "Kathmandu to Syabrubesi",
+        "startPoint": "Kathmandu",
+        "endPoint": "Syabrubesi",
+        "description": "Scenic drive along mountain roads to the gateway of Langtang Valley.",
+        "walkingHours": 0,
+        "startAltitudeMeters": 1400,
+        "endAltitudeMeters": 1550,
+        "accommodation": "Guesthouse"
+      },
+      {
+        "dayNumber": 2,
+        "title": "Syabrubesi to Lama Hotel",
+        "startPoint": "Syabrubesi",
+        "endPoint": "Lama Hotel",
+        "description": "Follow the Langtang Khola river through oak and rhododendron forests.",
+        "walkingHours": 6,
+        "startAltitudeMeters": 1550,
+        "endAltitudeMeters": 2470,
+        "accommodation": "Teahouse"
+      },
+      {
+        "dayNumber": 3,
+        "title": "Lama Hotel to Kyanjin Gompa",
+        "startPoint": "Lama Hotel",
+        "endPoint": "Kyanjin Gompa",
+        "description": "Ascend out of the forest into the open glacial valley visiting Kyanjin Gompa monastery.",
+        "walkingHours": 6,
+        "startAltitudeMeters": 2470,
+        "endAltitudeMeters": 3870,
+        "accommodation": "Teahouse"
+      },
+      {
+        "dayNumber": 4,
+        "title": "Day Hike to Tsergo Ri",
+        "startPoint": "Kyanjin Gompa",
+        "endPoint": "Tsergo Ri Summit",
+        "description": "Early morning summit climb to Tsergo Ri (4,984m) for panoramic mountain and glacier views.",
+        "walkingHours": 7,
+        "startAltitudeMeters": 3870,
+        "endAltitudeMeters": 4984,
+        "accommodation": "Teahouse"
+      }
+    ],
+    "altitudeSafetyNote": "UNVERIFIED SAMPLE DATA - Take an acclimatization day at Kyanjin Gompa (3,870m) before attempting Tsergo Ri.",
+    "searchKeywords": ["langtang", "kyanjin gompa", "tsergo ri", "tamang", "rasuwa"],
+    "isPublished": true
+  },
+  {
+    "_notice": "UNVERIFIED SAMPLE DATA - Must be verified against official Nepal sources before production deployment.",
+    "id": "everest-base-camp",
+    "name": "Everest Base Camp Trek",
+    "nameLower": "everest base camp trek",
+    "summary": "Stand at the foot of the world's highest peak through the famous Sherpa heartland.",
+    "description": "The ultimate Himalayan adventure takes you to Everest Base Camp (5,364m) and Kala Patthar (5,545m). Experience Sherpa hospitality in Namche Bazaar, visit Tengboche Monastery, and view the Khumbu Icefall.",
+    "region": "everest",
+    "difficulty": "strenuous",
+    "durationDays": 12,
+    "bestSeasons": ["autumn", "spring"],
+    "maxAltitudeMeters": 5545,
+    "heroImagePath": "treks/everest-base-camp/hero.jpg",
+    "heroImageUrl": "https://images.unsplash.com/photo-1516655855035-d5215bcb5604?w=800",
+    "permits": [
+      {
+        "name": "Sagarmatha National Park Permit",
+        "issuingAuthority": "Department of National Parks",
+        "notes": "UNVERIFIED SAMPLE DATA - Issued at Monjo entry gate."
+      },
+      {
+        "name": "Khumbu Pasang Lhamu Rural Municipality Permit",
+        "issuingAuthority": "Local Government Authority",
+        "notes": "UNVERIFIED SAMPLE DATA - Replaced TIMS card in Khumbu region."
+      }
+    ],
+    "itinerary": [
+      {
+        "dayNumber": 1,
+        "title": "Lukla to Phakding",
+        "startPoint": "Lukla",
+        "endPoint": "Phakding",
+        "description": "Mountain flight to Lukla (2,860m) followed by a gentle descent alongside Dudh Koshi river.",
+        "walkingHours": 4,
+        "startAltitudeMeters": 2860,
+        "endAltitudeMeters": 2610,
+        "accommodation": "Teahouse"
+      },
+      {
+        "dayNumber": 2,
+        "title": "Phakding to Namche Bazaar",
+        "startPoint": "Phakding",
+        "endPoint": "Namche Bazaar",
+        "description": "Cross suspension bridges including the Hillary Suspension Bridge and ascend steeply to Namche.",
+        "walkingHours": 6,
+        "startAltitudeMeters": 2610,
+        "endAltitudeMeters": 3440,
+        "accommodation": "Teahouse"
+      },
+      {
+        "dayNumber": 3,
+        "title": "Acclimatization Day in Namche Bazaar",
+        "startPoint": "Namche Bazaar",
+        "endPoint": "Everest View Hotel",
+        "description": "Hike up to Everest View Hotel for first glimpse of Mt Everest, Lhotse, and Ama Dablam.",
+        "walkingHours": 4,
+        "startAltitudeMeters": 3440,
+        "endAltitudeMeters": 3880,
+        "accommodation": "Teahouse"
+      }
+    ],
+    "altitudeSafetyNote": "UNVERIFIED SAMPLE DATA - High risk of AMS above 3,500m. Mandatory acclimatization rest days in Namche Bazaar (3,440m) and Dingboche (4,410m).",
+    "searchKeywords": ["ebc", "everest", "khumbu", "namche", "lukla", "sherpa"],
+    "isPublished": true
+  }
+]
