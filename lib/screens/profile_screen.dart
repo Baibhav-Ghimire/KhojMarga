@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../models/user_profile.dart';
 import '../theme/app_theme.dart';
 import 'edit_profile_screen.dart';
+import '../features/emergency/presentation/screens/emergency_info_screen.dart';
 
 class ProfileScreen extends StatefulWidget {
   final UserProfile profile;
@@ -315,6 +316,21 @@ class _ProfileScreenState extends State<ProfileScreen> {
           Card(
             child: Column(
               children: [
+                ListTile(
+                  leading: const Icon(
+                    Icons.medical_services_outlined,
+                    color: AppColors.primary,
+                  ),
+                  title: const Text('Emergency info & contacts'),
+                  subtitle: const Text('Blood group, allergies, contacts. Works offline.'),
+                  trailing: const Icon(Icons.chevron_right_rounded),
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (_) => const EmergencyInfoScreen(),
+                    ),
+                  ),
+                ),
+                const Divider(height: 1, color: AppColors.outlineVariant),
                 ListTile(
                   leading: const Icon(Icons.settings_outlined),
                   title: const Text('Account settings'),

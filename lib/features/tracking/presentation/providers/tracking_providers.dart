@@ -2,9 +2,10 @@ import 'dart:async';
 import 'dart:math';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:path_provider/path_provider.dart';
 
 import '../../data/gpx_serializer.dart';
-import '../../data/in_memory_tracking_repository.dart';
+import '../../data/local_tracking_repository.dart';
 import '../../data/location_tracking_service.dart';
 import '../../domain/off_route_detector.dart';
 import '../../domain/pace_eta_predictor.dart';
@@ -26,7 +27,8 @@ final locationTrackingServiceProvider = Provider<LocationTrackingService>((
 });
 
 final trackingRepositoryProvider = Provider<TrackingRepository>((ref) {
-  return InMemoryTrackingRepository();
+  // Persisted on the device so track history survives an app restart.
+  return LocalTrackingRepository(getApplicationDocumentsDirectory);
 });
 
 final trackMetricsCalculatorProvider = Provider<TrackMetricsCalculator>((ref) {

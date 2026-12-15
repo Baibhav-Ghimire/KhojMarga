@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import '../domain/user_role.dart';
+
 class AuthException implements Exception {
   AuthException(this.message);
   final String message;
@@ -22,6 +24,12 @@ class AuthService {
 
   static const bool useSimulatedBackend = true;
 
+  UserRole? _currentRole;
+
+  /// Role chosen at signup (US 1.3). Held in memory until the real backend
+  /// stores it on the account.
+  UserRole? get currentRole => _currentRole;
+
   Future<void> _simulate() async {
     if (!useSimulatedBackend) {
       throw AuthException(
@@ -42,9 +50,12 @@ class AuthService {
     required String fullName,
     required String email,
     required String password,
+    UserRole role = UserRole.trekker,
   }) async {
     // TODO: FirebaseAuth.instance.createUserWithEmailAndPassword(...)
+    //       and persist `role.storageValue` on the user record.
     await _simulate();
+    _currentRole = role;
   }
 
   Future<void> sendPasswordResetEmail({required String email}) async {

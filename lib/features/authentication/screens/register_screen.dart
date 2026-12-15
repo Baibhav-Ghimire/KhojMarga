@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../core/navigation/auth_navigation.dart';
 import '../../../core/theme/app_colors.dart';
+import '../domain/user_role.dart';
 import '../services/auth_service.dart';
 import '../validators/auth_validators.dart';
 import '../widgets/auth_divider.dart';
@@ -10,6 +11,7 @@ import '../widgets/auth_scaffold.dart';
 import '../widgets/custom_text_field.dart';
 import '../widgets/google_sign_in_button.dart';
 import '../widgets/primary_button.dart';
+import '../widgets/role_selector.dart';
 
 class RegisterScreen extends StatefulWidget {
   const RegisterScreen({super.key});
@@ -29,6 +31,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
   bool _googleLoading = false;
   bool _registered = false;
   String? _error;
+  UserRole? _role;
 
   bool get _busy => _loading || _googleLoading;
 
@@ -55,6 +58,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
         fullName: _nameController.text.trim(),
         email: _emailController.text.trim(),
         password: _passwordController.text,
+        role: _role ?? UserRole.trekker,
       );
       if (mounted) setState(() => _registered = true);
     } on AuthException catch (e) {
@@ -111,6 +115,12 @@ class _RegisterScreenState extends State<RegisterScreen> {
               showBack: true,
             ),
             if (_error != null) AuthErrorBanner(message: _error!),
+            RoleSelector(
+              value: _role,
+              enabled: !_busy,
+              onChanged: (role) => setState(() => _role = role),
+            ),
+            const SizedBox(height: 16),
             CustomTextField(
               label: 'Full name',
               hint: 'Your full name',

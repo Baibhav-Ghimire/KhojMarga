@@ -6,6 +6,8 @@ import 'data/providers/user_treks_providers.dart';
 import 'data/mock_nepal.dart';
 import 'features/authentication/screens/login_screen.dart';
 import 'features/sprint4_offline_safety/presentation/screens/offline_safety_dashboard_screen.dart';
+import 'features/tracking/presentation/providers/tracking_providers.dart';
+import 'features/tracking/presentation/widgets/tracker_entry_card.dart';
 import 'models/trek_model.dart';
 import 'models/user_profile.dart';
 import 'screens/discover_screen.dart';
@@ -132,6 +134,10 @@ class _AppShellState extends ConsumerState<AppShell> {
         );
       }
     });
+
+    // The tracking notifier is autoDispose. Watching it here keeps an active
+    // recording alive when the tracker screen is closed (US 3.2).
+    ref.watch(trackingNotifierProvider.select((state) => state.isTracking));
 
     final savedTrekIds =
         ref.watch(savedTrekIdsStreamProvider).value ?? const <String>{};
@@ -294,7 +300,17 @@ class _PlanTab extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
     return Scaffold(
       appBar: AppBar(title: const Text('Trip Plan')),
-      body: plannedTreks.isEmpty
+      body: Column(
+        children: [
+          const TrackerEntryCard(),
+          Expanded(child: _buildPlanBody(textTheme)),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildPlanBody(TextTheme textTheme) {
+    return plannedTreks.isEmpty
           ? TrekEmptyState(
         icon: Icons.map_outlined,
         title: 'No active trek plan',
@@ -335,7 +351,6 @@ class _PlanTab extends StatelessWidget {
             ),
           );
         },
-      ),
-    );
+      );
   }
 }
