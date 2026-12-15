@@ -2,6 +2,7 @@
 
 ## Last Updated
 - 2026-12-03 — Repository structure and instruction files verified.
+- 2026-12-14 — Sprint 3 and Sprint 4 features integrated on `baibhav`.
 
 ## Current Architecture State
 - **Active App Flow:** `lib/main.dart` is still running the legacy 4-tab `StatefulWidget` shell backed by `lib/data/mock_nepal.dart`.
@@ -36,3 +37,4 @@
 - **Sprint 3 Batch 1:** Added pure-Dart tracking metrics and incremental/list calculation with elevation deadband, Naismith-style pace/ETA prediction, polyline off-route detection, and tracking input/session validators under `lib/features/tracking/domain/`. No UI, Firestore implementation, or existing tests were changed. `flutter analyze` passed.
 - **Sprint 3 Batch 2:** Added immutable `TrackSession` map serialization, a pure-Dart GPX 1.1 serializer/parser, a tracking repository contract, and an in-memory implementation under `lib/features/tracking/`. No UI, Firestore implementation, or existing tests were changed. `flutter analyze` passed.
 - **Sprint 3 Batch 3:** Added Geolocator 14, Android location/foreground-service permissions, a permission-validated location stream service with pause/resume/stop, and Riverpod tracking providers/notifier that calculate metrics, ETA, off-route status, and save completed sessions through the repository contract. The provider defaults to in-memory storage for Database-team replacement. `flutter analyze` passed. Geolocator's Android foreground notification improves background priority but does not guarantee continued location updates after the app/activity is killed; the plugin documents that limitation.
+- **Sprint 3 and Sprint 4 integration:** Mapped tracking domain, GPS/service, GPX/history, weather, offline region/POI, trail-risk, presentation, configuration, and test files into the matching feature directories on the lowercase `baibhav` branch. Added focused tracking-domain tests. Weather/API and offline map repository persistence remain as implemented in the feature modules; Mapbox region downloads are simulated and tracking history defaults to in-memory storage.
