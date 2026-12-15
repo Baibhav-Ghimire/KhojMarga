@@ -5,6 +5,7 @@ import 'core/navigation/auth_navigation.dart';
 import 'data/providers/user_treks_providers.dart';
 import 'data/mock_nepal.dart';
 import 'features/authentication/screens/login_screen.dart';
+import 'data/mock_nepal.dart';
 import 'features/sprint4_offline_safety/presentation/screens/offline_safety_dashboard_screen.dart';
 import 'models/trek_model.dart';
 import 'models/user_profile.dart';
@@ -43,51 +44,30 @@ class MargaKhojApp extends StatelessWidget {
       theme: AppTheme.lightTheme,
       darkTheme: AppTheme.darkTheme,
       themeMode: ThemeMode.light,
-      home: const LoginScreen(),
+      home: const AppShell(),
     );
   }
 }
 
-class AppShell extends ConsumerStatefulWidget {
+class AppShell extends StatefulWidget {
   const AppShell({super.key});
 
   @override
-  ConsumerState<AppShell> createState() => _AppShellState();
+  State<AppShell> createState() => _AppShellState();
 }
 
-class _AppShellState extends ConsumerState<AppShell> {
+class _AppShellState extends State<AppShell> {
   int _currentIndex = 0;
   UserProfile _userProfile = MockNepalData.initialUserProfile;
+  final Set<String> _savedTrekIds = {'everest-base-camp'};
   final Set<String> _plannedTrekIds = {};
 
-  /// Saved ids come from the shared Riverpod state (US 2.3).
-  Set<String> get _savedTrekIds =>
-      ref.read(savedTrekIdsStreamProvider).value ?? const <String>{};
-
   void _toggleSaveTrek(String trekId) {
-    ref.read(userTreksControllerProvider.notifier).toggleSave(trekId);
-  }
-
-  /// Heart tapped on a trek card: toggle, then confirm with an Undo.
-  void _toggleSaveFromCard(String trekId) {
-    final wasSaved = _savedTrekIds.contains(trekId);
-    _toggleSaveTrek(trekId);
-
-    final messenger = ScaffoldMessenger.of(context);
-    messenger.hideCurrentSnackBar();
-    messenger.showSnackBar(
-      SnackBar(
-        content: Text(
-          wasSaved ? 'Removed from saved treks' : 'Saved to your treks',
-        ),
-        action: wasSaved
-            ? SnackBarAction(
-                label: 'Undo',
-                onPressed: () => _toggleSaveTrek(trekId),
-              )
-            : null,
-      ),
-    );
+    setState(() {
+      _savedTrekIds.contains(trekId)
+          ? _savedTrekIds.remove(trekId)
+          : _savedTrekIds.add(trekId);
+    });
   }
 
   void _addTrekToPlan(String trekId) {

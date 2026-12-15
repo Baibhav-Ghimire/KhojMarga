@@ -43,6 +43,7 @@ final userTreksRepositoryProvider = Provider<UserTreksRepository>((ref) {
   if (ref.watch(_firebaseUidProvider) == null) {
     return ref.watch(_guestUserTreksRepositoryProvider);
   }
+final userTreksRepositoryProvider = Provider<UserTreksRepository>((ref) {
   return FirebaseUserTreksRepository();
 });
 
@@ -56,6 +57,17 @@ final plannedTrekIdsStreamProvider = StreamProvider<Set<String>>((ref) {
   final key = ref.watch(userTreksOwnerKeyProvider);
   final repo = ref.watch(userTreksRepositoryProvider);
   return repo.watchPlannedTrekIds(key);
+  final uid = ref.watch(currentUserIdProvider);
+  if (uid == null || uid.isEmpty) return Stream.value({});
+  final repo = ref.watch(userTreksRepositoryProvider);
+  return repo.watchSavedTrekIds(uid);
+});
+
+final plannedTrekIdsStreamProvider = StreamProvider<Set<String>>((ref) {
+  final uid = ref.watch(currentUserIdProvider);
+  if (uid == null || uid.isEmpty) return Stream.value({});
+  final repo = ref.watch(userTreksRepositoryProvider);
+  return repo.watchPlannedTrekIds(uid);
 });
 
 final isTrekSavedProvider = Provider.family<bool, String>((ref, trekId) {
@@ -76,6 +88,7 @@ class UserTreksNotifier extends StateNotifier<AsyncValue<void>> {
   /// the same trek cannot race (read-then-write) against itself.
   final Set<String> _savingIds = {};
   final Set<String> _planningIds = {};
+  final String? _uid;
 
   UserTreksNotifier(this._repository, this._uid)
       : super(const AsyncValue.data(null));
@@ -99,6 +112,18 @@ class UserTreksNotifier extends StateNotifier<AsyncValue<void>> {
     } finally {
       inFlight.remove(trekId);
     }
+  Future<void> toggleSave(String trekId) async {
+    final uid = _uid;
+    if (uid == null || uid.isEmpty) return;
+    state = const AsyncValue.loading();
+    state = await AsyncValue.guard(() => _repository.toggleSaveTrek(uid, trekId));
+  }
+
+  Future<void> togglePlan(String trekId) async {
+    final uid = _uid;
+    if (uid == null || uid.isEmpty) return;
+    state = const AsyncValue.loading();
+    state = await AsyncValue.guard(() => _repository.togglePlanTrek(uid, trekId));
   }
 }
 
@@ -107,4 +132,6 @@ final userTreksControllerProvider =
   final repo = ref.watch(userTreksRepositoryProvider);
   final key = ref.watch(userTreksOwnerKeyProvider);
   return UserTreksNotifier(repo, key);
+  final uid = ref.watch(currentUserIdProvider);
+  return UserTreksNotifier(repo, uid);
 });
