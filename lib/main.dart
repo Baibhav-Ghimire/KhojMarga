@@ -1,6 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'core/navigation/auth_navigation.dart';
+import 'data/providers/user_treks_providers.dart';
+import 'data/mock_nepal.dart';
+import 'features/authentication/screens/login_screen.dart';
 import 'data/mock_nepal.dart';
 import 'features/sprint4_offline_safety/presentation/screens/offline_safety_dashboard_screen.dart';
 import 'models/trek_model.dart';
@@ -14,6 +18,18 @@ import 'widgets/trek_states.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
+
+  // TODO: Initialize Firebase with Firebase.initializeApp() once ready
+  AuthNavigation.onAuthenticated = (context) {
+    Navigator.of(context).pushAndRemoveUntil(
+      MaterialPageRoute(
+        builder: (_) => const AppShell(),
+      ),
+          (route) => false,
+    );
+  };
+
+  // ProviderScope hosts the saved/bookmarked treks state (US 2.3).
   runApp(const ProviderScope(child: MargaKhojApp()));
 }
 
@@ -64,12 +80,19 @@ class _AppShellState extends State<AppShell> {
     Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (_) => TrekDetailScreen(
-          trek: trek,
-          isSaved: _savedTrekIds.contains(trek.id),
-          isPlanned: _plannedTrekIds.contains(trek.id),
-          onToggleSave: () => _toggleSaveTrek(trek.id),
-          onPlanTrek: () => _addTrekToPlan(trek.id),
+        builder: (_) => Consumer(
+          builder: (context, ref, _) {
+            // Rebuilds the detail screen whenever this trek's saved state
+            // changes, wherever the change came from.
+            final isSaved = ref.watch(isTrekSavedProvider(trek.id));
+            return TrekDetailScreen(
+              trek: trek,
+              isSaved: isSaved,
+              isPlanned: _plannedTrekIds.contains(trek.id),
+              onToggleSave: () => _toggleSaveTrek(trek.id),
+              onPlanTrek: () => _addTrekToPlan(trek.id),
+            );
+          },
         ),
       ),
     );
@@ -77,8 +100,23 @@ class _AppShellState extends State<AppShell> {
 
   @override
   Widget build(BuildContext context) {
+    // Surface persistence failures instead of failing silently.
+    ref.listen<AsyncValue<void>>(userTreksControllerProvider, (previous, next) {
+      if (next.hasError) {
+        final messenger = ScaffoldMessenger.of(context);
+        messenger.hideCurrentSnackBar();
+        messenger.showSnackBar(
+          const SnackBar(
+            content: Text("Couldn't update your saved treks. Please try again."),
+          ),
+        );
+      }
+    });
+
+    final savedTrekIds =
+        ref.watch(savedTrekIdsStreamProvider).value ?? const <String>{};
     final savedTreks = MockNepalData.treks
-        .where((t) => _savedTrekIds.contains(t.id))
+        .where((t) => savedTrekIds.contains(t.id))
         .toList();
     final plannedTreks = MockNepalData.treks
         .where((t) => _plannedTrekIds.contains(t.id))
@@ -91,8 +129,8 @@ class _AppShellState extends State<AppShell> {
           // Tab 0: Discover (US 2.1)
           DiscoverScreen(
             userProfile: _userProfile,
-            savedTrekIds: _savedTrekIds,
-            onToggleSave: _toggleSaveTrek,
+            savedTrekIds: savedTrekIds,
+            onToggleSave: _toggleSaveFromCard,
             onOpenTrekDetail: _openTrekDetail,
             onAvatarTap: () => setState(() => _currentIndex = 4),
           ),
@@ -100,11 +138,11 @@ class _AppShellState extends State<AppShell> {
           // Tab 1: Offline Navigation & AI Trail Risk Safety (Sprint 4)
           const OfflineSafetyDashboardScreen(),
 
-          // Tab 2: Saved Treks
+          // Tab 2: Saved Treks (US 2.3)
           _SavedTreksTab(
             savedTreks: savedTreks,
-            savedTrekIds: _savedTrekIds,
-            onToggleSave: _toggleSaveTrek,
+            savedTrekIds: savedTrekIds,
+            onToggleSave: _toggleSaveFromCard,
             onOpenTrekDetail: _openTrekDetail,
             onExploreTap: () => setState(() => _currentIndex = 0),
           ),
@@ -129,28 +167,40 @@ class _AppShellState extends State<AppShell> {
       bottomNavigationBar: NavigationBar(
         selectedIndex: _currentIndex,
         onDestinationSelected: (index) => setState(() => _currentIndex = index),
-        destinations: const [
-          NavigationDestination(
+        destinations: [
+          const NavigationDestination(
             icon: Icon(Icons.explore_outlined),
             selectedIcon: Icon(Icons.explore_rounded),
             label: 'Discover',
           ),
-          NavigationDestination(
+
+          const NavigationDestination(
             icon: Icon(Icons.shield_outlined),
             selectedIcon: Icon(Icons.shield_rounded),
             label: 'Safety & Maps',
           ),
+
           NavigationDestination(
-            icon: Icon(Icons.favorite_border_rounded),
-            selectedIcon: Icon(Icons.favorite_rounded),
+            icon: Badge(
+              isLabelVisible: savedTreks.isNotEmpty,
+              label: Text('${savedTreks.length}'),
+              child: const Icon(Icons.favorite_border_rounded),
+            ),
+            selectedIcon: Badge(
+              isLabelVisible: savedTreks.isNotEmpty,
+              label: Text('${savedTreks.length}'),
+              child: const Icon(Icons.favorite_rounded),
+            ),
             label: 'Saved',
           ),
-          NavigationDestination(
+
+          const NavigationDestination(
             icon: Icon(Icons.map_outlined),
             selectedIcon: Icon(Icons.map_rounded),
             label: 'Plan',
           ),
-          NavigationDestination(
+
+          const NavigationDestination(
             icon: Icon(Icons.person_outline_rounded),
             selectedIcon: Icon(Icons.person_rounded),
             label: 'Profile',

@@ -1,6 +1,7 @@
 # KhojMarga — Project Memory & Current Situation
 
 ## Last Updated
+- 2026-12-03 — Repository structure and instruction files verified.
 - 2026-12-14 — Sprint 3 and Sprint 4 features integrated on `baibhav`.
 
 ## Current Architecture State
