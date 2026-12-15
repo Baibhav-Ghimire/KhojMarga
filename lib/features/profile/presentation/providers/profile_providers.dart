@@ -2,6 +2,7 @@ import 'dart:io';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/firebase/firebase_providers.dart';
 import '../../../../core/errors/app_failure.dart';
 import '../../data/firebase_profile_repository.dart';
 import '../../data/profile_photo_service.dart';
@@ -20,7 +21,9 @@ final authStateChangesProvider = StreamProvider<User?>((ref) {
 
 // Profile Repository provider
 final profileRepositoryProvider = Provider<ProfileRepository>((ref) {
-  return FirebaseProfileRepository();
+  return FirebaseProfileRepository(
+    firestore: ref.watch(firebaseFirestoreProvider),
+  );
 });
 
 // Profile Photo Service provider

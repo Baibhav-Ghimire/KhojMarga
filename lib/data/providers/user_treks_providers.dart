@@ -1,5 +1,7 @@
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../core/firebase/firebase_providers.dart';
 import '../../features/profile/presentation/providers/profile_providers.dart';
 import '../user_treks_repository.dart';
 

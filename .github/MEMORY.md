@@ -16,7 +16,8 @@
     - The profile feature currently uses `lib/features/profile/data/` rather than the target `repository/` directory described by the project conventions.
     - The profile implementation includes Riverpod providers and a repository abstraction, but legacy `Navigator.push` calls remain in profile and edit-profile presentation code.
     - `lib/core/router/app_router.dart` exists and uses GoRouter, but is not the active router because `lib/main.dart` uses `MaterialApp`.
-    - Firebase initialization is not yet present in `lib/main.dart`; Firebase dependencies are installed and security rules exist.
+    - `lib/main.dart` initializes Firebase before `ProviderScope`; Android Google Services Gradle plugin and local `android/app/google-services.json` configure project `marga-khoj` for package `com.example.khojmarga`.
+    - Firestore is exposed through `lib/core/firebase/firebase_providers.dart` and injected into trek, saved-trek, and profile repositories. The active legacy shell still displays mock trek data; Firestore repository fallbacks can mask read failures.
     - Trek discovery, search, saved treks, details, and trip plans remain StatefulWidget/mock-data implementations under `lib/screens/`, `lib/models/`, and `lib/data/`.
     - No project-local `firebase.json` or `.firebaserc` configuration was found for emulator or deployment setup.
 - **Pending Migration:**
@@ -25,7 +26,8 @@
 
 ## Ordered Roadmap (Next Tasks)
 - [ ] **Step 1:** Verify `tools/seed/` and seed initial Nepal trek data into Firestore.
-- [ ] **Step 2:** Refactor `lib/main.dart` to initialize Firebase, wrap root in `ProviderScope`, and connect `lib/core/` GoRouter.
+- [x] **Step 2a:** Initialize Firebase before `ProviderScope` and inject Firestore through Riverpod.
+- [ ] **Step 2b:** Connect `lib/core/` GoRouter and route trek UI through Firestore providers.
 - [ ] **Step 3:** Create `lib/features/treks/` (`domain/`, `repository/`, `providers/`, `presentation/`) mirroring `lib/features/profile/`.
 - [ ] **Step 4:** Connect Discover, Search, Trek Details, and Saved tabs to Firestore via `lib/features/treks/`.
 - [ ] **Step 5:** Delete legacy `lib/models/`, `lib/screens/`, and `lib/data/mock_nepal.dart` once all routes are migrated and `flutter test` passes.
