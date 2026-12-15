@@ -12,15 +12,18 @@
 .swiftpm/
 migrate_working_dir/
 
-# IntelliJ related
+# IntelliJ / Android Studio related
 *.iml
 *.ipr
 *.iws
 .idea/
+.gradle
+/local.properties
+local.properties
+.externalNativeBuild
+.cxx
 
-# The .vscode folder contains launch configuration and tasks you configure in
-# VS Code which you may wish to be included in version control, so this line
-# is commented out by default.
+# VS Code related
 #.vscode/
 
 # Flutter/Dart/Pub related
@@ -43,6 +46,7 @@ app.*.map.json
 /android/app/debug
 /android/app/profile
 /android/app/release
+/captures
 
 # Widget Preview related
 .widget_preview/
@@ -53,4 +57,3 @@ app.*.map.json
 **/*service-account*.json
 **/*key*.json
 *.pem
-

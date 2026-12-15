@@ -2,11 +2,6 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    // Deny all by default
-    match /{document=**} {
-      allow read, write: if false;
-    }
-
     // Helper functions
     function isSignedIn() {
       return request.auth != null;
@@ -31,8 +26,12 @@ service cloud.firestore {
         && data.fullName.size() <= 60
         && (!('bio' in data) || data.bio == null || (data.bio is string && data.bio.size() <= 300))
         && (!('phoneNumber' in data) || data.phoneNumber == null || isValidPhoneNumber(data.phoneNumber))
-        && (!('nationalityCode' in data) || data.nationalityCode == null || (data.nationalityCode is string && data.nationalityCode.size() == 2))
         && data.updatedAt == request.time;
+    }
+
+    // Default rule: deny all
+    match /{document=**} {
+      allow read, write: if false;
     }
 
     // users/{uid}
@@ -51,7 +50,7 @@ service cloud.firestore {
 
       allow delete: if false;
 
-      // Subcollections: saved_treks & planned_treks
+      // Subcollections: saved_treks, planned_treks, emergency_info, itineraries
       match /saved_treks/{trekId} {
         allow read, write: if isOwner(uid);
       }
@@ -59,12 +58,50 @@ service cloud.firestore {
       match /planned_treks/{trekId} {
         allow read, write: if isOwner(uid);
       }
+
+      match /emergency_info/{docId} {
+        allow read, write: if isOwner(uid);
+      }
+
+      match /itineraries/{itineraryId} {
+        allow read, write: if isOwner(uid);
+      }
+    }
+
+    // Top-level emergency_info & itineraries
+    match /emergency_info/{userId} {
+      allow read, write: if isOwner(userId);
+    }
+
+    match /itineraries/{itineraryId} {
+      allow read, write: if isSignedIn();
     }
 
     // treks/{trekId}
     match /treks/{trekId} {
       allow read: if true;
       allow write: if false;
+    }
+
+    // Sprint 4 collections: map_regions, pois, weather_cache, trail_risk_alerts
+    match /map_regions/{regionId} {
+      allow read: if true;
+      allow write: if isSignedIn();
+    }
+
+    match /pois/{poiId} {
+      allow read: if true;
+      allow write: if isSignedIn();
+    }
+
+    match /weather_cache/{cacheId} {
+      allow read: if true;
+      allow write: if isSignedIn();
+    }
+
+    match /trail_risk_alerts/{alertId} {
+      allow read: if true;
+      allow write: if isSignedIn();
     }
   }
 }

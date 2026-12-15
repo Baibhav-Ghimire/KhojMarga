@@ -1,10 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:hive_flutter/hive_flutter.dart';
+import 'package:firebase_core/firebase_core.dart';
 
 import 'core/navigation/auth_navigation.dart';
+import 'core/theme/app_theme.dart';
+import 'core/theme/app_colors.dart';
+import 'theme/app_theme.dart' show AppSpacing;
+
 import 'data/providers/user_treks_providers.dart';
-import 'data/mock_nepal.dart';
-import 'features/authentication/screens/login_screen.dart';
 import 'data/mock_nepal.dart';
 import 'features/sprint4_offline_safety/presentation/screens/offline_safety_dashboard_screen.dart';
 import 'models/trek_model.dart';
@@ -12,24 +16,33 @@ import 'models/user_profile.dart';
 import 'screens/discover_screen.dart';
 import 'screens/profile_screen.dart';
 import 'screens/trek_detail_screen.dart';
-import 'theme/app_theme.dart';
 import 'widgets/trek_card.dart';
 import 'widgets/trek_states.dart';
 
-void main() {
+void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  // TODO: Initialize Firebase with Firebase.initializeApp() once ready
+  try {
+    await Firebase.initializeApp();
+  } catch (e) {
+    debugPrint('Firebase initialization note: $e');
+  }
+
+  try {
+    await Hive.initFlutter();
+  } catch (e) {
+    debugPrint('Hive initialization note: $e');
+  }
+
   AuthNavigation.onAuthenticated = (context) {
     Navigator.of(context).pushAndRemoveUntil(
       MaterialPageRoute(
         builder: (_) => const AppShell(),
       ),
-          (route) => false,
+      (route) => false,
     );
   };
 
-  // ProviderScope hosts the saved/bookmarked treks state (US 2.3).
   runApp(const ProviderScope(child: MargaKhojApp()));
 }
 
@@ -49,25 +62,20 @@ class MargaKhojApp extends StatelessWidget {
   }
 }
 
-class AppShell extends StatefulWidget {
+class AppShell extends ConsumerStatefulWidget {
   const AppShell({super.key});
 
   @override
-  State<AppShell> createState() => _AppShellState();
+  ConsumerState<AppShell> createState() => _AppShellState();
 }
 
-class _AppShellState extends State<AppShell> {
+class _AppShellState extends ConsumerState<AppShell> {
   int _currentIndex = 0;
   UserProfile _userProfile = MockNepalData.initialUserProfile;
-  final Set<String> _savedTrekIds = {'everest-base-camp'};
   final Set<String> _plannedTrekIds = {};
 
-  void _toggleSaveTrek(String trekId) {
-    setState(() {
-      _savedTrekIds.contains(trekId)
-          ? _savedTrekIds.remove(trekId)
-          : _savedTrekIds.add(trekId);
-    });
+  void _toggleSaveFromCard(String trekId) {
+    ref.read(userTreksControllerProvider.notifier).toggleSaveTrek(trekId);
   }
 
   void _addTrekToPlan(String trekId) {
@@ -82,14 +90,12 @@ class _AppShellState extends State<AppShell> {
       MaterialPageRoute(
         builder: (_) => Consumer(
           builder: (context, ref, _) {
-            // Rebuilds the detail screen whenever this trek's saved state
-            // changes, wherever the change came from.
             final isSaved = ref.watch(isTrekSavedProvider(trek.id));
             return TrekDetailScreen(
               trek: trek,
               isSaved: isSaved,
               isPlanned: _plannedTrekIds.contains(trek.id),
-              onToggleSave: () => _toggleSaveTrek(trek.id),
+              onToggleSave: () => _toggleSaveFromCard(trek.id),
               onPlanTrek: () => _addTrekToPlan(trek.id),
             );
           },
@@ -100,7 +106,6 @@ class _AppShellState extends State<AppShell> {
 
   @override
   Widget build(BuildContext context) {
-    // Surface persistence failures instead of failing silently.
     ref.listen<AsyncValue<void>>(userTreksControllerProvider, (previous, next) {
       if (next.hasError) {
         final messenger = ScaffoldMessenger.of(context);
@@ -126,7 +131,7 @@ class _AppShellState extends State<AppShell> {
       body: IndexedStack(
         index: _currentIndex,
         children: [
-          // Tab 0: Discover (US 2.1)
+          // Tab 0: Discover
           DiscoverScreen(
             userProfile: _userProfile,
             savedTrekIds: savedTrekIds,
@@ -138,7 +143,7 @@ class _AppShellState extends State<AppShell> {
           // Tab 1: Offline Navigation & AI Trail Risk Safety (Sprint 4)
           const OfflineSafetyDashboardScreen(),
 
-          // Tab 2: Saved Treks (US 2.3)
+          // Tab 2: Saved Treks
           _SavedTreksTab(
             savedTreks: savedTreks,
             savedTrekIds: savedTrekIds,
@@ -154,7 +159,7 @@ class _AppShellState extends State<AppShell> {
             onExploreTap: () => setState(() => _currentIndex = 0),
           ),
 
-          // Tab 4: Profile (US 1.4)
+          // Tab 4: Profile
           ProfileScreen(
             profile: _userProfile,
             onProfileUpdated: (updated) {
@@ -232,28 +237,28 @@ class _SavedTreksTab extends StatelessWidget {
       appBar: AppBar(title: const Text('Saved Treks')),
       body: savedTreks.isEmpty
           ? TrekEmptyState(
-        icon: Icons.favorite_border_rounded,
-        title: 'No saved treks yet',
-        subtitle:
-        'Tap the heart icon on any Himalayan route to bookmark it for later.',
-        actionLabel: 'Explore treks',
-        onAction: onExploreTap,
-      )
+              icon: Icons.favorite_border_rounded,
+              title: 'No saved treks yet',
+              subtitle:
+                  'Tap the heart icon on any Himalayan route to bookmark it for later.',
+              actionLabel: 'Explore treks',
+              onAction: onExploreTap,
+            )
           : ListView.separated(
-        padding: const EdgeInsets.all(AppSpacing.lg),
-        itemCount: savedTreks.length,
-        separatorBuilder: (_, _) =>
-        const SizedBox(height: AppSpacing.lg),
-        itemBuilder: (context, index) {
-          final trek = savedTreks[index];
-          return TrekCard(
-            trek: trek,
-            isSaved: savedTrekIds.contains(trek.id),
-            onTap: () => onOpenTrekDetail(trek),
-            onToggleSave: () => onToggleSave(trek.id),
-          );
-        },
-      ),
+              padding: const EdgeInsets.all(AppSpacing.lg),
+              itemCount: savedTreks.length,
+              separatorBuilder: (_, _) =>
+                  const SizedBox(height: AppSpacing.lg),
+              itemBuilder: (context, index) {
+                final trek = savedTreks[index];
+                return TrekCard(
+                  trek: trek,
+                  isSaved: savedTrekIds.contains(trek.id),
+                  onTap: () => onOpenTrekDetail(trek),
+                  onToggleSave: () => onToggleSave(trek.id),
+                );
+              },
+            ),
     );
   }
 }
@@ -276,46 +281,46 @@ class _PlanTab extends StatelessWidget {
       appBar: AppBar(title: const Text('Trip Plan')),
       body: plannedTreks.isEmpty
           ? TrekEmptyState(
-        icon: Icons.map_outlined,
-        title: 'No active trek plan',
-        subtitle:
-        'Open any trek detail page and tap "Plan This Trek" to start organizing your permits and itinerary.',
-        actionLabel: 'Browse trails',
-        onAction: onExploreTap,
-      )
+              icon: Icons.map_outlined,
+              title: 'No active trek plan',
+              subtitle:
+                  'Open any trek detail page and tap "Plan This Trek" to start organizing your permits and itinerary.',
+              actionLabel: 'Browse trails',
+              onAction: onExploreTap,
+            )
           : ListView.separated(
-        padding: const EdgeInsets.all(AppSpacing.lg),
-        itemCount: plannedTreks.length,
-        separatorBuilder: (_, _) =>
-        const SizedBox(height: AppSpacing.md),
-        itemBuilder: (context, index) {
-          final trek = plannedTreks[index];
-          return Card(
-            child: ListTile(
-              contentPadding: const EdgeInsets.all(AppSpacing.lg),
-              leading: Container(
-                width: 48,
-                height: 48,
-                decoration: BoxDecoration(
-                  color: AppColors.primaryContainer,
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: const Icon(
-                  Icons.terrain_rounded,
-                  color: AppColors.primary,
-                ),
-              ),
-              title: Text(trek.title, style: textTheme.titleMedium),
-              subtitle: Text(
-                '${trek.durationDays} days • ${trek.formattedAltitude} • ${trek.permits.length} permits required',
-                style: textTheme.bodySmall,
-              ),
-              trailing: const Icon(Icons.chevron_right_rounded),
-              onTap: () => onOpenTrekDetail(trek),
+              padding: const EdgeInsets.all(AppSpacing.lg),
+              itemCount: plannedTreks.length,
+              separatorBuilder: (_, _) =>
+                  const SizedBox(height: AppSpacing.md),
+              itemBuilder: (context, index) {
+                final trek = plannedTreks[index];
+                return Card(
+                  child: ListTile(
+                    contentPadding: const EdgeInsets.all(AppSpacing.lg),
+                    leading: Container(
+                      width: 48,
+                      height: 48,
+                      decoration: BoxDecoration(
+                        color: AppColors.sage,
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: const Icon(
+                        Icons.terrain_rounded,
+                        color: AppColors.primary,
+                      ),
+                    ),
+                    title: Text(trek.title, style: textTheme.titleMedium),
+                    subtitle: Text(
+                      '${trek.durationDays} days • ${trek.formattedAltitude} • ${trek.permits.length} permits required',
+                      style: textTheme.bodySmall,
+                    ),
+                    trailing: const Icon(Icons.chevron_right_rounded),
+                    onTap: () => onOpenTrekDetail(trek),
+                  ),
+                );
+              },
             ),
-          );
-        },
-      ),
     );
   }
 }

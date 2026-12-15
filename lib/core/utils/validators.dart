@@ -5,6 +5,14 @@ abstract class Validators {
   /// Regex pattern for E.164 phone numbers (e.g. +9779812345678)
   static final RegExp _e164Regex = RegExp(r'^\+[1-9][0-9]{6,14}$');
 
+  /// Validates required field: cannot be null or empty.
+  static String? validateRequired(String? value, [String fieldName = 'Field']) {
+    if (value == null || value.trim().isEmpty) {
+      return '$fieldName cannot be empty';
+    }
+    return null;
+  }
+
   /// Validates full name: required, 2 to 60 characters.
   static String? validateName(String? value) {
     if (value == null || value.trim().isEmpty) {
