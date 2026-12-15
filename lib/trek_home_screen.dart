@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'app_theme.dart';
+import 'first_aid_screen.dart';
 import 'user_role.dart';
 
 class TrekHomeScreen extends StatefulWidget {
@@ -34,6 +35,7 @@ class _TrekHomeScreenState extends State<TrekHomeScreen> {
       ),
       const ItineraryScreen(),
       const PaceScreen(),
+      const FirstAidScreen(),
     ];
     return Scaffold(
       appBar: AppBar(
@@ -75,6 +77,11 @@ class _TrekHomeScreenState extends State<TrekHomeScreen> {
             icon: Icon(Icons.schedule_outlined),
             selectedIcon: Icon(Icons.schedule),
             label: 'Pace & ETA',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.medical_services_outlined),
+            selectedIcon: Icon(Icons.medical_services),
+            label: 'First aid',
           ),
         ],
       ),
@@ -179,6 +186,13 @@ class _Dashboard extends StatelessWidget {
           title: 'Pace & arrival estimate',
           subtitle: 'Terrain-aware walking speed and live ETA',
           onTap: () => onOpen(2),
+        ),
+        const SizedBox(height: 10),
+        _FeatureTile(
+          icon: Icons.medical_services_outlined,
+          title: 'Offline first-aid guide',
+          subtitle: 'AMS, cold injury and sprain quick steps',
+          onTap: () => onOpen(3),
         ),
         const SizedBox(height: 20),
         const _MetricStrip(),
