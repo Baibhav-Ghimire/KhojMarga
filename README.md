@@ -9,10 +9,7 @@ KhojMarga is a cross-platform Flutter trek-discovery and trail-safety app for An
 - Trek discovery and saved/plan state currently use mock Nepal trek data and in-memory app state.
 - Riverpod is used by ProviderScope and the implemented feature modules.
 - GoRouter is implemented in `lib/core/router/app_router.dart`, but it is not yet the active navigator used by `lib/main.dart`.
-- `main()` initializes Firebase before `ProviderScope`; Android uses the native `google-services.json` configuration through the Google Services Gradle plugin.
-- The local Firebase Android config targets app ID `com.example.khojmarga` in project `marga-khoj`; it must match Gradle's `applicationId`.
-- Firestore repositories are available through Riverpod. Trek browsing still uses mock data in the active shell, and repository fallback behavior can hide Firestore read failures; initialization alone does not mean the active screen has loaded Firestore data.
-- `google-services.json` is intentionally ignored by Git; keep the local file out of commits and download it from the correct Firebase Android app configuration.
+- Firebase dependencies, security rules, and Firestore-backed providers exist, but Firebase has not been initialized in the active app entry point.
 
 ## Implemented Features
 
@@ -55,10 +52,8 @@ KhojMarga is a cross-platform Flutter trek-discovery and trail-safety app for An
 
 ```powershell
 flutter pub get
-flutter run -d <android-device-id>
+flutter run
 ```
-
-For Android, register an app in Firebase Console with the exact Gradle `applicationId`, enable Cloud Firestore, download its `google-services.json` to `android/app/google-services.json`, then run the app. The Google Services Gradle plugin is already configured. The Firebase app configuration file is local/ignored and is not included in the repository. Do not use a `firebase_options.dart` that still contains `YOUR_*` placeholders. Other platforms need their own Firebase options/configuration before Firebase initialization there.
 
 The app can be run on a supported connected device or desktop/web target. Sprint 4 API configuration is optional for development because the code supplies development fallback values and cached/sample behavior, but production builds should provide real keys:
 
@@ -79,7 +74,7 @@ flutter test
 
 ## Remaining Work
 
-1. Connect the legacy trek UI to the Firestore-backed Riverpod providers and surface read errors instead of silently falling back to mock treks.
+1. Initialize Firebase and ProviderScope/GoRouter in `lib/main.dart`.
 2. Replace the legacy tab shell and mock trek state with Firestore-backed trek features.
 3. Add persistent tracking session storage and a tracking screen.
 4. Replace simulated Mapbox region downloads with real Mapbox SDK offline-region management.

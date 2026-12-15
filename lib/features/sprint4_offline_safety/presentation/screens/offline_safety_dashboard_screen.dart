@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../first_aid_screen.dart';
 import '../../../../core/widgets/error_view.dart';
 import '../../../../core/widgets/loading_view.dart';
 import '../providers/offline_safety_providers.dart';
@@ -101,6 +102,27 @@ class _OfflineSafetyDashboardScreenState
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
+              child: Card(
+                child: ListTile(
+                  leading: const CircleAvatar(
+                    child: Icon(Icons.medical_services_outlined),
+                  ),
+                  title: const Text('Offline first-aid guide'),
+                  subtitle: const Text(
+                    'Quick steps for altitude illness, cold injuries and sprains',
+                  ),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => const FirstAidScreen(),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+
             // 1. AI Safety Weather Trail-Risk Banner
             riskAsync.when(
               data: (riskAssessment) => TrailRiskAlertBanner(
