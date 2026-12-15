@@ -1,9 +1,13 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../core/firebase/firebase_providers.dart';
 import '../../features/profile/presentation/providers/profile_providers.dart';
 import '../user_treks_repository.dart';
 
 final userTreksRepositoryProvider = Provider<UserTreksRepository>((ref) {
-  return FirebaseUserTreksRepository();
+  return FirebaseUserTreksRepository(
+    firestore: ref.watch(firebaseFirestoreProvider),
+  );
 });
 
 final savedTrekIdsStreamProvider = StreamProvider<Set<String>>((ref) {

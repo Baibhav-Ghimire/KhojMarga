@@ -1,3 +1,4 @@
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -12,8 +13,9 @@ import 'theme/app_theme.dart';
 import 'widgets/trek_card.dart';
 import 'widgets/trek_states.dart';
 
-void main() {
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await Firebase.initializeApp();
   runApp(const ProviderScope(child: MargaKhojApp()));
 }
 
@@ -192,8 +194,7 @@ class _SavedTreksTab extends StatelessWidget {
           : ListView.separated(
         padding: const EdgeInsets.all(AppSpacing.lg),
         itemCount: savedTreks.length,
-        separatorBuilder: (_, _) =>
-        const SizedBox(height: AppSpacing.lg),
+        separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.lg),
         itemBuilder: (context, index) {
           final trek = savedTreks[index];
           return TrekCard(
@@ -236,8 +237,7 @@ class _PlanTab extends StatelessWidget {
           : ListView.separated(
         padding: const EdgeInsets.all(AppSpacing.lg),
         itemCount: plannedTreks.length,
-        separatorBuilder: (_, _) =>
-        const SizedBox(height: AppSpacing.md),
+        separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.md),
         itemBuilder: (context, index) {
           final trek = plannedTreks[index];
           return Card(

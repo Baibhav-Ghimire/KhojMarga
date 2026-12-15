@@ -1,9 +1,13 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../core/firebase/firebase_providers.dart';
 import '../../models/trek_model.dart';
 import '../trek_repository.dart';
 
 final trekRepositoryProvider = Provider<TrekRepository>((ref) {
-  return FirebaseTrekRepository();
+  return FirebaseTrekRepository(
+    firestore: ref.watch(firebaseFirestoreProvider),
+  );
 });
 
 final treksStreamProvider = StreamProvider<List<Trek>>((ref) {
