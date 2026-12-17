@@ -9,6 +9,8 @@ import '../../features/profile/presentation/providers/profile_providers.dart';
 import '../../features/profile/presentation/screens/edit_profile_screen.dart';
 import '../../features/profile/presentation/screens/profile_screen.dart';
 import '../../features/sprint4_offline_safety/presentation/screens/offline_safety_dashboard_screen.dart';
+import '../../features/sprint5_safety/presentation/screens/check_in_screen.dart';
+import '../../features/sprint5_safety/presentation/screens/first_aid_screen.dart';
 import '../../models/trek_model.dart';
 import '../../screens/trek_detail_screen.dart';
 import '../../screens/trek_search_screen.dart';
@@ -22,6 +24,14 @@ final routerProvider = Provider<GoRouter>((ref) {
   return GoRouter(
     initialLocation: '/treks',
     routes: [
+      GoRoute(
+        path: '/check-in',
+        builder: (context, state) => const CheckInScreen(),
+      ),
+      GoRoute(
+        path: '/first-aid',
+        builder: (context, state) => const OfflineFirstAidScreen(),
+      ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) {
           return Scaffold(
