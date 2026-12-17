@@ -5,35 +5,31 @@ import '../../data/repositories/check_in_repository.dart';
 import '../../../../core/connectivity/connectivity_service.dart';
 import '../../domain/check_in_validator.dart';
 
-final checkInRepositoryProvider =
-    Provider<CheckInRepository>((ref) => CheckInRepository());
+final checkInRepositoryProvider = Provider<CheckInRepository>(
+  (ref) => CheckInRepository(),
+);
 
 class CheckInNotifier extends AsyncNotifier<CheckInState> {
   bool _inFlight = false;
 
   @override
-  Future<CheckInState> build() =>
-      ref.read(checkInRepositoryProvider).load();
+  Future<CheckInState> build() => ref.read(checkInRepositoryProvider).load();
 
   Future<String?> enable({
     required DateTime expectedReturn,
     required Duration interval,
-    required int emergencyContactCount,
   }) async {
     if (_inFlight) return null;
-    final returnError =
-        CheckInValidator.validateExpectedReturn(expectedReturn, DateTime.now());
+    final returnError = CheckInValidator.validateExpectedReturn(
+      expectedReturn,
+      DateTime.now(),
+    );
     if (returnError != null) return returnError;
-    final contactError =
-        CheckInValidator.validateEmergencyContacts(emergencyContactCount);
-    if (contactError != null) return contactError;
-
     _inFlight = true;
     state = const AsyncValue.loading();
     final now = DateTime.now();
     final next = now.add(interval);
-    final connected =
-        await ref.read(connectivityServiceProvider).isConnected();
+    final connected = await ref.read(connectivityServiceProvider).isConnected();
     final updated = CheckInState(
       expectedReturn: expectedReturn,
       interval: interval,
@@ -58,8 +54,7 @@ class CheckInNotifier extends AsyncNotifier<CheckInState> {
     }
     final now = DateTime.now();
     final interval = current.interval ?? const Duration(hours: 2);
-    final connected =
-        await ref.read(connectivityServiceProvider).isConnected();
+    final connected = await ref.read(connectivityServiceProvider).isConnected();
     final updated = current.copyWith(
       lastCheckIn: now,
       nextCheckIn: now.add(interval),
@@ -80,7 +75,6 @@ class CheckInNotifier extends AsyncNotifier<CheckInState> {
   }
 }
 
-final checkInProvider =
-    AsyncNotifierProvider<CheckInNotifier, CheckInState>(
+final checkInProvider = AsyncNotifierProvider<CheckInNotifier, CheckInState>(
   CheckInNotifier.new,
 );

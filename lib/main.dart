@@ -5,10 +5,8 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 
-import 'core/navigation/auth_navigation.dart';
 import 'core/theme/app_theme.dart';
-import 'core/theme/app_colors.dart';
-import 'theme/app_theme.dart' show AppSpacing;
+import 'theme/app_theme.dart' show AppColors, AppSpacing;
 
 import 'data/providers/user_treks_providers.dart';
 import 'data/mock_nepal.dart';
@@ -67,15 +65,6 @@ void main() async {
     debugPrint('FCM initialization note: $e');
   }
 
-  AuthNavigation.onAuthenticated = (context) {
-    Navigator.of(context).pushAndRemoveUntil(
-      MaterialPageRoute(
-        builder: (_) => const AppShell(),
-      ),
-      (route) => false,
-    );
-  };
-
   runApp(const ProviderScope(child: MargaKhojApp()));
 }
 
@@ -108,7 +97,7 @@ class _AppShellState extends ConsumerState<AppShell> {
   final Set<String> _plannedTrekIds = {};
 
   void _toggleSaveFromCard(String trekId) {
-    ref.read(userTreksControllerProvider.notifier).toggleSaveTrek(trekId);
+    ref.read(userTreksControllerProvider.notifier).toggleSave(trekId);
   }
 
   void _addTrekToPlan(String trekId) {
@@ -145,7 +134,9 @@ class _AppShellState extends ConsumerState<AppShell> {
         messenger.hideCurrentSnackBar();
         messenger.showSnackBar(
           const SnackBar(
-            content: Text("Couldn't update your saved treks. Please try again."),
+            content: Text(
+              "Couldn't update your saved treks. Please try again.",
+            ),
           ),
         );
       }
@@ -272,16 +263,14 @@ class _SavedTreksTab extends StatelessWidget {
           ? TrekEmptyState(
               icon: Icons.favorite_border_rounded,
               title: 'No saved treks yet',
-              subtitle:
-                  'Tap the heart icon on any Himalayan route to bookmark it for later.',
+              subtitle: 'Tap the heart icon on any Himalayan route to bookmark it for later.',
               actionLabel: 'Explore treks',
               onAction: onExploreTap,
             )
           : ListView.separated(
               padding: const EdgeInsets.all(AppSpacing.lg),
               itemCount: savedTreks.length,
-              separatorBuilder: (_, _) =>
-                  const SizedBox(height: AppSpacing.lg),
+              separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.lg),
               itemBuilder: (context, index) {
                 final trek = savedTreks[index];
                 return TrekCard(
@@ -316,16 +305,14 @@ class _PlanTab extends StatelessWidget {
           ? TrekEmptyState(
               icon: Icons.map_outlined,
               title: 'No active trek plan',
-              subtitle:
-                  'Open any trek detail page and tap "Plan This Trek" to start organizing your permits and itinerary.',
+              subtitle: 'Open any trek detail page and tap "Plan This Trek" to start organizing your permits and itinerary.',
               actionLabel: 'Browse trails',
               onAction: onExploreTap,
             )
           : ListView.separated(
               padding: const EdgeInsets.all(AppSpacing.lg),
               itemCount: plannedTreks.length,
-              separatorBuilder: (_, _) =>
-                  const SizedBox(height: AppSpacing.md),
+              separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.md),
               itemBuilder: (context, index) {
                 final trek = plannedTreks[index];
                 return Card(
@@ -335,7 +322,7 @@ class _PlanTab extends StatelessWidget {
                       width: 48,
                       height: 48,
                       decoration: BoxDecoration(
-                        color: AppColors.sage,
+                        color: AppColors.primaryContainer,
                         borderRadius: BorderRadius.circular(12),
                       ),
                       child: const Icon(

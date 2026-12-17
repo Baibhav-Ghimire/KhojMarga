@@ -1,6 +1,5 @@
 import 'dart:io';
 
-import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive/hive.dart';
 import 'package:khojmarga/features/sprint5_safety/data/datasources/pending_sos_local_datasource.dart';
@@ -14,19 +13,17 @@ import 'package:khojmarga/features/sprint5_safety/domain/sos_countdown.dart';
 void main() {
   group('US 5.5 inactivity', () {
     test('stationary threshold prompts once', () {
-      FakeAsync().run((async) {
-        final controller = InactivityController(
-          stationaryThreshold: const Duration(minutes: 5),
-          promptTimeout: const Duration(minutes: 2),
-        );
-        final start = DateTime.utc(2026);
-        controller.updateLocation(now: start, isStationary: true);
-        controller.updateLocation(
-          now: start.add(const Duration(minutes: 5)),
-          isStationary: true,
-        );
-        expect(controller.phase, InactivityPhase.prompted);
-      });
+      final controller = InactivityController(
+        stationaryThreshold: const Duration(minutes: 5),
+        promptTimeout: const Duration(minutes: 2),
+      );
+      final start = DateTime.utc(2026);
+      controller.updateLocation(now: start, isStationary: true);
+      controller.updateLocation(
+        now: start.add(const Duration(minutes: 5)),
+        isStationary: true,
+      );
+      expect(controller.phase, InactivityPhase.prompted);
     });
 
     test('movement resets prompt and OK cancels escalation', () {
@@ -79,16 +76,36 @@ void main() {
     });
 
     test('Lake Louise severity is classified', () {
-      const mild = LakeLouiseScore(headache: 1, gastrointestinal: 0, fatigue: 1, dizziness: 0);
-      const moderate = LakeLouiseScore(headache: 2, gastrointestinal: 2, fatigue: 1, dizziness: 1);
-      const severe = LakeLouiseScore(headache: 3, gastrointestinal: 3, fatigue: 3, dizziness: 2);
+      const mild = LakeLouiseScore(
+        headache: 1,
+        gastrointestinal: 0,
+        fatigue: 1,
+        dizziness: 0,
+      );
+      const moderate = LakeLouiseScore(
+        headache: 2,
+        gastrointestinal: 2,
+        fatigue: 1,
+        dizziness: 1,
+      );
+      const severe = LakeLouiseScore(
+        headache: 3,
+        gastrointestinal: 3,
+        fatigue: 3,
+        dizziness: 2,
+      );
       expect(mild.severity, LlsSeverity.mild);
       expect(moderate.severity, LlsSeverity.moderate);
       expect(severe.severity, LlsSeverity.severe);
     });
 
     test('combined risk matrix activates high-risk warning', () {
-      const moderate = LakeLouiseScore(headache: 2, gastrointestinal: 1, fatigue: 2, dizziness: 1);
+      const moderate = LakeLouiseScore(
+        headache: 2,
+        gastrointestinal: 1,
+        fatigue: 2,
+        dizziness: 1,
+      );
       final level = advisor.evaluate(
         score: moderate,
         dailyElevationGain: 800,
@@ -120,11 +137,17 @@ void main() {
     test('past return is rejected and future return accepted', () {
       final now = DateTime.utc(2026, 1, 1);
       expect(
-        CheckInValidator.validateExpectedReturn(now.subtract(const Duration(minutes: 1)), now),
+        CheckInValidator.validateExpectedReturn(
+          now.subtract(const Duration(minutes: 1)),
+          now,
+        ),
         isNotNull,
       );
       expect(
-        CheckInValidator.validateExpectedReturn(now.add(const Duration(minutes: 1)), now),
+        CheckInValidator.validateExpectedReturn(
+          now.add(const Duration(minutes: 1)),
+          now,
+        ),
         isNull,
       );
     });
@@ -150,20 +173,24 @@ void main() {
 
     test('SOS alerts remain FIFO and status/retry persist', () async {
       final dataSource = PendingSosLocalDataSource();
-      await dataSource.enqueue(PendingSosAlert(
-        id: 'new',
-        userId: 'u1',
-        latitude: 27.7,
-        longitude: 85.3,
-        timestamp: DateTime.utc(2026, 1, 2),
-      ));
-      await dataSource.enqueue(PendingSosAlert(
-        id: 'old',
-        userId: 'u1',
-        latitude: 27.8,
-        longitude: 85.4,
-        timestamp: DateTime.utc(2026, 1, 1),
-      ));
+      await dataSource.enqueue(
+        PendingSosAlert(
+          id: 'new',
+          userId: 'u1',
+          latitude: 27.7,
+          longitude: 85.3,
+          timestamp: DateTime.utc(2026, 1, 2),
+        ),
+      );
+      await dataSource.enqueue(
+        PendingSosAlert(
+          id: 'old',
+          userId: 'u1',
+          latitude: 27.8,
+          longitude: 85.4,
+          timestamp: DateTime.utc(2026, 1, 1),
+        ),
+      );
       final pending = await dataSource.fetchPending();
       expect(pending.map((item) => item.id), ['old', 'new']);
 
@@ -184,8 +211,10 @@ void main() {
     test('first aid bundles contain required offline entries', () async {
       final repository = FirstAidRepository();
       final guides = await repository.getGuides();
-      expect(guides.map((guide) => guide.id),
-          containsAll(['ams', 'hypothermia', 'frostbite', 'sprains']));
+      expect(
+        guides.map((guide) => guide.id),
+        containsAll(['ams', 'hypothermia', 'frostbite', 'sprains']),
+      );
       for (final guide in guides) {
         expect(guide.medicalDisclaimer, contains('medical care'));
         expect(guide.symptoms, isNotEmpty);

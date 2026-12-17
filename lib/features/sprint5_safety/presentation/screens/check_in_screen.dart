@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
-import '../../../emergency/presentation/providers/emergency_provider.dart';
 import '../providers/check_in_provider.dart';
 
 class CheckInScreen extends ConsumerStatefulWidget {
@@ -28,12 +27,19 @@ class _CheckInScreenState extends ConsumerState<CheckInScreen> {
     if (date == null || !mounted) return;
     final time = await showTimePicker(
       context: context,
-      initialTime: TimeOfDay.fromDateTime(DateTime.now().add(const Duration(hours: 1))),
+      initialTime: TimeOfDay.fromDateTime(
+        DateTime.now().add(const Duration(hours: 1)),
+      ),
     );
     if (time == null || !mounted) return;
     setState(() {
-      _expectedReturn =
-          DateTime(date.year, date.month, date.day, time.hour, time.minute);
+      _expectedReturn = DateTime(
+        date.year,
+        date.month,
+        date.day,
+        time.hour,
+        time.minute,
+      );
       _error = null;
     });
   }
@@ -41,7 +47,6 @@ class _CheckInScreenState extends ConsumerState<CheckInScreen> {
   @override
   Widget build(BuildContext context) {
     final checkIn = ref.watch(checkInProvider);
-    final emergency = ref.watch(emergencyProvider);
 
     return Scaffold(
       appBar: AppBar(title: const Text('Safety Check-In')),
@@ -62,9 +67,13 @@ class _CheckInScreenState extends ConsumerState<CheckInScreen> {
                   OutlinedButton.icon(
                     onPressed: _pickReturn,
                     icon: const Icon(Icons.calendar_month),
-                    label: Text(_expectedReturn == null
-                        ? 'Set expected return'
-                        : DateFormat.yMMMd().add_jm().format(_expectedReturn!)),
+                    label: Text(
+                      _expectedReturn == null
+                          ? 'Set expected return'
+                          : DateFormat.yMMMd().add_jm().format(
+                              _expectedReturn!,
+                            ),
+                    ),
                   ),
                   const SizedBox(height: 12),
                   DropdownButtonFormField<Duration>(
@@ -95,21 +104,6 @@ class _CheckInScreenState extends ConsumerState<CheckInScreen> {
                     },
                   ),
                   const SizedBox(height: 12),
-                  emergency.when(
-                    data: (info) => Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text('${info.contacts.length} emergency contact(s) assigned'),
-                        if (info.contacts.isEmpty)
-                          const Text(
-                            'Add an emergency contact before enabling monitoring.',
-                            style: TextStyle(color: Colors.red),
-                          ),
-                      ],
-                    ),
-                    loading: () => const Text('Loading emergency contacts...'),
-                    error: (_, _) => const Text('Emergency contacts unavailable'),
-                  ),
                   if (_error != null) ...[
                     const SizedBox(height: 8),
                     Text(_error!, style: const TextStyle(color: Colors.red)),
@@ -121,15 +115,15 @@ class _CheckInScreenState extends ConsumerState<CheckInScreen> {
                       onPressed: _saving
                           ? null
                           : () async {
-                              final contacts = emergency.value?.contacts.length ?? 0;
                               setState(() => _saving = true);
-                              final error =
-                                  await ref.read(checkInProvider.notifier).enable(
-                                        expectedReturn: _expectedReturn ??
-                                            DateTime.fromMillisecondsSinceEpoch(0),
-                                        interval: _interval,
-                                        emergencyContactCount: contacts,
-                                      );
+                              final error = await ref
+                                  .read(checkInProvider.notifier)
+                                  .enable(
+                                    expectedReturn:
+                                        _expectedReturn ??
+                                        DateTime.fromMillisecondsSinceEpoch(0),
+                                    interval: _interval,
+                                  );
                               if (mounted) {
                                 setState(() {
                                   _saving = false;
@@ -158,9 +152,11 @@ class _CheckInScreenState extends ConsumerState<CheckInScreen> {
               final now = DateTime.now();
               final overdue =
                   state.nextCheckIn != null && state.nextCheckIn!.isBefore(now);
-              final approaching = state.nextCheckIn != null &&
+              final approaching =
+                  state.nextCheckIn != null &&
                   !overdue &&
-                  state.nextCheckIn!.difference(now) <= const Duration(minutes: 30);
+                  state.nextCheckIn!.difference(now) <=
+                      const Duration(minutes: 30);
               return Column(
                 children: [
                   Container(
@@ -170,27 +166,33 @@ class _CheckInScreenState extends ConsumerState<CheckInScreen> {
                       color: overdue
                           ? Colors.red.shade100
                           : approaching
-                              ? Colors.orange.shade100
-                              : Colors.green.shade100,
+                          ? Colors.orange.shade100
+                          : Colors.green.shade100,
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: Text(
                       overdue
                           ? 'OVERDUE - Confirm you are safe now'
                           : approaching
-                              ? 'Approaching check-in'
-                              : 'Check-in monitoring active',
+                          ? 'Approaching check-in'
+                          : 'Check-in monitoring active',
                       style: const TextStyle(fontWeight: FontWeight.bold),
                     ),
                   ),
                   const SizedBox(height: 10),
-                  Text(state.lastCheckIn == null
-                      ? 'Last Check-In: none'
-                      : 'Last Check-In: ${DateFormat.yMMMd().add_jm().format(state.lastCheckIn!)}'),
-                  Text(state.nextCheckIn == null
-                      ? 'Next Scheduled Check-In: not set'
-                      : 'Next Scheduled Check-In: ${DateFormat.yMMMd().add_jm().format(state.nextCheckIn!)}'),
-                  Text(state.isSynced ? 'Synced' : 'Saved offline - pending sync'),
+                  Text(
+                    state.lastCheckIn == null
+                        ? 'Last Check-In: none'
+                        : 'Last Check-In: ${DateFormat.yMMMd().add_jm().format(state.lastCheckIn!)}',
+                  ),
+                  Text(
+                    state.nextCheckIn == null
+                        ? 'Next Scheduled Check-In: not set'
+                        : 'Next Scheduled Check-In: ${DateFormat.yMMMd().add_jm().format(state.nextCheckIn!)}',
+                  ),
+                  Text(
+                    state.isSynced ? 'Synced' : 'Saved offline - pending sync',
+                  ),
                   const SizedBox(height: 16),
                   SizedBox(
                     width: 220,
@@ -208,7 +210,9 @@ class _CheckInScreenState extends ConsumerState<CheckInScreen> {
                           ? null
                           : () async {
                               setState(() => _saving = true);
-                              await ref.read(checkInProvider.notifier).markSafe();
+                              await ref
+                                  .read(checkInProvider.notifier)
+                                  .markSafe();
                               if (mounted) setState(() => _saving = false);
                             },
                       child: const Text("I'M SAFE"),
