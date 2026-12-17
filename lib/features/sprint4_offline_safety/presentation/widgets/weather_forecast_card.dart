@@ -29,49 +29,66 @@ class WeatherForecastCard extends StatelessWidget {
               children: [
                 Icon(Icons.cloud_outlined, color: theme.colorScheme.primary),
                 const SizedBox(width: 8),
-                Text(
-                  forecastResponse.regionName,
-                  style: theme.textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.bold,
+                Expanded(
+                  child: Text(
+                    forecastResponse.regionName,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                 ),
-                const Spacer(),
-                if (current.isCached)
-                  Chip(
-                    avatar: const Icon(Icons.offline_pin, size: 14),
-                    label: Text('Offline Cached (${current.formattedAge})'),
-                    visualDensity: VisualDensity.compact,
-                    backgroundColor: theme.colorScheme.tertiaryContainer,
+                if (current.isCached) ...[
+                  const SizedBox(width: 8),
+                  Flexible(
+                    child: Chip(
+                      avatar: const Icon(Icons.offline_pin, size: 14),
+                      label: Text(
+                        'Offline Cached (${current.formattedAge})',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      visualDensity: VisualDensity.compact,
+                      backgroundColor: theme.colorScheme.tertiaryContainer,
+                    ),
                   ),
+                ],
                 if (onRefresh != null)
                   IconButton(
                     icon: const Icon(Icons.refresh, size: 20),
                     onPressed: onRefresh,
                     tooltip: 'Refresh live weather',
+                    constraints: const BoxConstraints(minWidth: 40, minHeight: 40),
+                    padding: EdgeInsets.zero,
                   ),
               ],
             ),
             const SizedBox(height: 12),
             Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      '${current.tempCelsius.toStringAsFixed(1)}°C',
-                      style: theme.textTheme.headlineLarge?.copyWith(
-                        fontWeight: FontWeight.bold,
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        '${current.tempCelsius.toStringAsFixed(1)}°C',
+                        style: theme.textTheme.headlineLarge?.copyWith(
+                          fontWeight: FontWeight.bold,
+                        ),
                       ),
-                    ),
-                    Text(
-                      '${current.condition} • ${current.description}',
-                      style: theme.textTheme.bodyMedium?.copyWith(
-                        color: theme.colorScheme.onSurfaceVariant,
+                      Text(
+                        '${current.condition} • ${current.description}',
+                        softWrap: true,
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          color: theme.colorScheme.onSurfaceVariant,
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
+                const SizedBox(width: 12),
                 Container(
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
@@ -79,8 +96,10 @@ class WeatherForecastCard extends StatelessWidget {
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Row(
+                        mainAxisSize: MainAxisSize.min,
                         children: [
                           const Icon(Icons.air, size: 16),
                           const SizedBox(width: 4),
@@ -89,6 +108,7 @@ class WeatherForecastCard extends StatelessWidget {
                       ),
                       const SizedBox(height: 4),
                       Row(
+                        mainAxisSize: MainAxisSize.min,
                         children: [
                           const Icon(Icons.water_drop_outlined, size: 16),
                           const SizedBox(width: 4),
@@ -169,8 +189,12 @@ class WeatherForecastCard extends StatelessWidget {
 
   String _getDayName(DateTime date) {
     final now = DateTime.now();
-    if (date.day == now.day && date.month == now.month) return 'Today';
-    if (date.day == now.add(const Duration(days: 1)).day) return 'Tomorrow';
+    final today = DateTime(now.year, now.month, now.day);
+    final target = DateTime(date.year, date.month, date.day);
+    final dayDiff = target.difference(today).inDays;
+
+    if (dayDiff == 0) return 'Today';
+    if (dayDiff == 1) return 'Tomorrow';
     switch (date.weekday) {
       case DateTime.monday:
         return 'Mon';

@@ -76,6 +76,9 @@ class RegionDownloadTile extends StatelessWidget {
                 else
                   FilledButton.tonalIcon(
                     onPressed: onDownload,
+                    style: FilledButton.styleFrom(
+                      minimumSize: const Size(64, 48),
+                    ),
                     icon: const Icon(Icons.download, size: 18),
                     label: const Text('Download'),
                   ),
